@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795356646739,
+  "lastUpdate": 1795933388668,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "Mutation score": [
@@ -390,6 +390,43 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.Abstractions.Tests.Unit)",
             "value": 98.22,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.TestKit.Tests.Unit)",
+            "value": 98.93,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "f454ae0e5775edfc2a4945fe0c49032d119e60ec",
+          "message": "fix: discard a failed run's final-report error with a catch filter (#1025)\n\nFinalProgressReport.TrySend ended in an empty `catch (Exception)` after\n#1021, which InspectCode reports as RCS1075 (alert 2494 on main 905f714).\nSend now wraps the single Report call in `catch (Exception) when\n(runFailed)`: the same behaviour (propagate on a run that did not fail,\ndiscard on a failed run) without the empty catch-all clause, and the\nduplicated Report call is gone.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-27T13:20:47Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/f454ae0e5775edfc2a4945fe0c49032d119e60ec"
+        },
+        "date": 1795933385167,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Abstractions.Tests.Unit)",
+            "value": 98.65,
             "unit": "%"
           },
           {
