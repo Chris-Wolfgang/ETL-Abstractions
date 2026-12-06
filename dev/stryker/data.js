@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795933388668,
+  "lastUpdate": 1796538206909,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "Mutation score": [
@@ -422,6 +422,43 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/f454ae0e5775edfc2a4945fe0c49032d119e60ec"
         },
         "date": 1795933385167,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Abstractions.Tests.Unit)",
+            "value": 98.65,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.TestKit.Tests.Unit)",
+            "value": 98.93,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "0d4d39e73cd36bc6972a0f487ea9a5efd29164a2",
+          "message": "build(deps): bump the net8.0+ xunit.runner.visualstudio refs to 4.0.2 (#1029)\n\nHand bump: Dependabot cannot offer it because the test projects also\ntarget .NET Framework. Older-slot pins are untouched.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T02:40:40Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/0d4d39e73cd36bc6972a0f487ea9a5efd29164a2"
+        },
+        "date": 1796538202491,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
