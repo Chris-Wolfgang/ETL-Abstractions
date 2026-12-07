@@ -1,23 +1,23 @@
 Summary
-  Generated on: 11/19/2026 - 5:50:13 PM
-  Coverage date: 11/19/2026 - 5:49:40 PM - 11/19/2026 - 5:50:09 PM
+  Generated on: 12/7/2026 - 10:04:11 PM
+  Coverage date: 12/7/2026 - 10:03:36 PM - 12/7/2026 - 10:04:07 PM
   Parser: MultiReport (10x Cobertura)
   Assemblies: 14
   Classes: 266
   Files: 237
   Line coverage: 99.4%
-  Covered lines: 13238
+  Covered lines: 13235
   Uncovered lines: 67
-  Coverable lines: 13305
-  Total lines: 42353
-  Branch coverage: 83.5% (1962 of 2348)
-  Covered branches: 1962
-  Total branches: 2348
-  Method coverage: 99.3% (2762 of 2780)
-  Full method coverage: 98% (2725 of 2780)
-  Covered methods: 2762
-  Fully covered methods: 2725
-  Total methods: 2780
+  Coverable lines: 13302
+  Total lines: 42344
+  Branch coverage: 83.5% (1960 of 2346)
+  Covered branches: 1960
+  Total branches: 2346
+  Method coverage: 99.3% (2761 of 2779)
+  Full method coverage: 98% (2724 of 2779)
+  Covered methods: 2761
+  Fully covered methods: 2724
+  Total methods: 2779
 
 Wolfgang.Etl.Abstractions                                                                              97.5%
   Wolfgang.Etl.Abstractions.DefaultItemErrorPolicy                                                      100%
