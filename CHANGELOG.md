@@ -16,6 +16,13 @@ before it; add a line there when a release is cut.
 Unreleased changes are not listed here. Each one is a fragment file in
 [`changelog/unreleased/`](changelog/unreleased/), assembled into a version section at release time.
 
+## [0.29.0] - 2026-12-07
+
+### Internal
+
+- PackageValidation compares against 0.28.0 (the last published version) for all four packages. (#1015)
+- The final progress report of a failed run is discarded through an exception filter instead of an empty catch-all clause; behaviour is unchanged. (#1025)
+
 ## [0.28.0] - 2026-11-19
 
 ### Breaking changes
@@ -767,7 +774,8 @@ History before 0.13.1 is not recorded in this file. The earlier versions (v0.4.0
 tags in the repository; all but v0.5.0, v0.5.1 and v0.5.2 also have notes on the
 [GitHub releases page](https://github.com/Chris-Wolfgang/ETL-Abstractions/releases).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.26.1...v0.27.0
 [0.26.1]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.26.0...v0.26.1
