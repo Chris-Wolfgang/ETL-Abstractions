@@ -61,7 +61,7 @@ counted by a failed attempt stay counted.
 
 ## Supported frameworks
 
-`net462`, `net472`, `net48`, `net481`, `netstandard2.0`, and `net5.0` through `net10.0`.
+`net462`, `net472`, `net48`, `net481`, `netstandard2.0`, and `net5.0` through `net11.0`.
 
 ---
 
