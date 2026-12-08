@@ -88,7 +88,7 @@ public sealed class CsvMultiStreamLoader : MultiStreamLoaderBase<Order, MultiStr
 
 ## Supported frameworks
 
-`net462`, `net472`, `net48`, `net481`, `netstandard2.0`, and `net5.0` through `net10.0`, the same
+`net462`, `net472`, `net48`, `net481`, `netstandard2.0`, and `net5.0` through `net11.0`, the same
 matrix as `Wolfgang.Etl.Abstractions`.
 
 ---
