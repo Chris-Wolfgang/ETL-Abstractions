@@ -19,7 +19,14 @@ jobs:
   build-and-deploy:
     name: Build & Deploy All Versioned Docs
     runs-on: windows-latest
-    timeout-minutes: 30
+    # Restores and builds the docs of every release tag in turn (35 on 2026-11-18), so the
+    # run grows with each release; 30 minutes left little room. No run on record to size it from.
+    timeout-minutes: 90
+    # Shares docfx.yaml's group: both rewrite the same docs files on gh-pages, so they run one
+    # at a time. Never cancel a deploy in flight.
+    concurrency:
+      group: gh-pages-docs-${{ github.repository }}
+      cancel-in-progress: false
 
     permissions:
       contents: write # Required to push to gh-pages branch
@@ -32,7 +39,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             5.0.x
@@ -41,6 +48,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore CI tools (DocFX)
         # Pinned in .config/dotnet-tools.json; never installed unversioned. Each version
@@ -55,12 +63,13 @@ jobs:
           $outDir = Join-Path $env:RUNNER_TEMP 'all_version_docs'
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-          # Versions to build – discovered automatically from all v*.*.* git tags so
+          # Versions to build – discovered automatically from all release tags, with or
+          # without the v prefix (this repository has both: v0.23.2 and 0.23.3), so
           # no manual list updates are needed when new releases are published.
           # 'latest' is handled separately below.
-          $semverRe = '^v(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<prerelease>[0-9A-Za-z.-]+))?$'
+          $semverRe = '^v?(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<prerelease>[0-9A-Za-z.-]+))?$'
           $versions = @(
-            git tag -l 'v*' |
+            git tag -l 'v*' '[0-9]*' | Sort-Object -Unique |
               Where-Object { $_ -match $semverRe } |
               ForEach-Object {
                 $_ -match $semverRe | Out-Null
@@ -169,8 +178,8 @@ jobs:
           Write-Host "Building docs for latest" -ForegroundColor Cyan
           Write-Host "========================================" -ForegroundColor Cyan
 
-          $semverRe = '^v(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)$'
-          $latestTag = git tag -l 'v*' |
+          $semverRe = '^v?(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)$'
+          $latestTag = git tag -l 'v*' '[0-9]*' | Sort-Object -Unique |
             Where-Object { $_ -match $semverRe } |
             ForEach-Object {
               $_ -match $semverRe | Out-Null
@@ -276,8 +285,8 @@ jobs:
           $repoName = ($env:GITHUB_REPOSITORY -split '/')[-1]
           $base = if ($repoName) { "/$repoName/" } else { "/" }
 
-          $semverRe = '^v(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<prerelease>[0-9A-Za-z.-]+))?$'
-          $tags = git tag -l 'v*' | Where-Object { $_ -ne '' }
+          $semverRe = '^v?(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?:-(?<prerelease>[0-9A-Za-z.-]+))?$'
+          $tags = git tag -l 'v*' '[0-9]*' | Where-Object { $_ -ne '' } | Sort-Object -Unique
 
           $taggedVersions = foreach ($t in $tags) {
             if ($t -match $semverRe) {

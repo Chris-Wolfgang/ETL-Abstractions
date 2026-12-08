@@ -7,14 +7,13 @@ name: PR Benchmarks
 # balloons allocations or runtime is caught before merge, not after.
 #
 # Scoped to code that can actually move the numbers (src/**, benchmarks/**) so it
-# does not run on docs/test-only PRs, and to main/vNext so it exercises release
+# does not run on docs/test-only PRs, and to main so it exercises release
 # candidates. Full mutation-style cost is avoided by BDN's --job short.
 
 on:
   pull_request:
     branches:
       - main
-      - vNext
     paths:
       # Only run on actual code changes — a version/csproj/docs-only PR can't move
       # the numbers, so it should not spend ~5 min on benchmarks.
@@ -47,10 +46,11 @@ jobs:
           persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore benchmarks/Wolfgang.Etl.Abstractions.Benchmarks/Wolfgang.Etl.Abstractions.Benchmarks.csproj

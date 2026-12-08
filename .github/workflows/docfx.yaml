@@ -50,11 +50,23 @@ on:
 permissions:
   contents: read  # Default to read-only; the build-and-deploy job overrides with write
 
+env:
+  # A busy runner can take longer than vstest's default 90 seconds to start a test
+  # host, and the run then aborts with no test having failed.
+  VSTEST_CONNECTION_TIMEOUT: 300
+
 jobs:
   build-and-deploy:
     name: Build & Deploy Documentation
     runs-on: windows-latest
     timeout-minutes: 15
+    # Both docs writers (this job and build-all-versions.yaml) rewrite the same docs files on
+    # gh-pages, so two of them at once would conflict however the push retries. One shared
+    # group runs them one at a time. Job level, not workflow level: release.yaml calls this
+    # workflow and holds its own workflow-level group. Never cancel a deploy in flight.
+    concurrency:
+      group: gh-pages-docs-${{ github.repository }}
+      cancel-in-progress: false
 
     permissions:
       contents: write # Allow write access for gh-pages branch
@@ -131,7 +143,7 @@ jobs:
           }
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             5.0.x
@@ -140,6 +152,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -689,9 +702,27 @@ jobs:
                 Write-Error "❌ git commit failed with exit code $LASTEXITCODE — aborting deploy."
                 throw "git commit failed"
               }
-              git -C $WORK_DIR push origin HEAD:gh-pages
-              if ($LASTEXITCODE -ne 0) {
-                Write-Error "❌ git push origin HEAD:gh-pages failed with exit code $LASTEXITCODE — deploy did not land."
+              # Other workflows publish to gh-pages too (benchmarks, mutation reports), each
+              # under its own folder. When one of them lands between our fetch and our push,
+              # the push is rejected as non-fast-forward: replay our one commit on the new
+              # tip and try again. A rebase that conflicts means two writers touched the same
+              # path, which is not expected, so it fails the deploy instead of guessing.
+              $pushed = $false
+              foreach ($attempt in 1..3) {
+                git -C $WORK_DIR push origin HEAD:gh-pages
+                if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+                if ($attempt -eq 3) { break }
+                Write-Host "⚠️ Push attempt $attempt was rejected — rebasing onto the current gh-pages and retrying."
+                git -C $WORK_DIR fetch origin gh-pages
+                if ($LASTEXITCODE -ne 0) { throw "git fetch origin gh-pages failed with exit code $LASTEXITCODE" }
+                git -C $WORK_DIR rebase FETCH_HEAD
+                if ($LASTEXITCODE -ne 0) {
+                  git -C $WORK_DIR rebase --abort
+                  throw "Rebasing the docs commit onto the current gh-pages conflicted — deploy did not land."
+                }
+              }
+              if (-not $pushed) {
+                Write-Error "❌ git push origin HEAD:gh-pages failed after 3 attempts — deploy did not land."
                 throw "git push failed"
               }
               Write-Host "✅ Documentation deployed in a single commit."

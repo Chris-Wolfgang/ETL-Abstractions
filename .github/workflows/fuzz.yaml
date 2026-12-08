@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # A busy runner can take longer than vstest's default 90 seconds to start a test
+  # host, and the run then aborts with no test having failed.
+  VSTEST_CONNECTION_TIMEOUT: 300
+
 jobs:
   fuzz:
     name: Property fuzz sweep
@@ -34,19 +39,39 @@ jobs:
           persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             10.0.x
+            11.0.x
 
       - name: Run fuzz sweep
         id: fuzz
         env:
           FUZZ_ITER: ${{ github.event.inputs.iterations || '1000000' }}
         run: |
-          set -o pipefail
-          dotnet test tests/Wolfgang.Etl.Abstractions.Tests.Fuzz/Wolfgang.Etl.Abstractions.Tests.Fuzz.csproj \
-            -c Release --logger "console;verbosity=detailed" 2>&1 | tee fuzz-output.txt
+          set -uo pipefail
+          # Every fuzz project, not a named one: a new *.Tests.Fuzz project joins the sweep
+          # without a workflow change. All of them run even if one fails, so one log carries
+          # every falsified property.
+          shopt -s nullglob
+          projects=(tests/*Tests.Fuzz/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "::error::No tests/*Tests.Fuzz project found - the sweep has nothing to run."
+            exit 1
+          fi
+
+          : > fuzz-output.txt
+          failed=0
+          for project in "${projects[@]}"; do
+            echo "::group::Fuzz sweep: $project"
+            if ! dotnet test "$project" -c Release --logger "console;verbosity=detailed" 2>&1 | tee -a fuzz-output.txt; then
+              echo "::error::Fuzz sweep failed in $project"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
 
       - name: Upload fuzz log
         if: always()

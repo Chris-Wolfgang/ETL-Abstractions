@@ -25,9 +25,9 @@ namespace Wolfgang.Etl.TestKit;
 /// </para>
 /// <para>
 /// Fault indices are zero-based and refer to the position in the emitted (post-skip)
-/// sequence. A configured fault fires <em>after</em>
-/// <see cref="ExtractorBase{TSource,TProgress}.IncrementCurrentItemCount()"/> for that item,
-/// so a progress report reflects the item that caused the failure. When a
+/// sequence. A configured fault fires <em>instead of</em> the item: the failing item is not
+/// yielded and is not counted in <c>CurrentItemCount</c>, whether the run then aborts or the
+/// item is skipped by an error policy. When a
 /// <see cref="ThrowAt"/> and a <see cref="DuplicateAt"/> are configured for the same index,
 /// the throw takes precedence and the duplicate is not emitted. Calling <see cref="ThrowAt"/>
 /// twice for the same index replaces the earlier exception (last-wins).
@@ -146,10 +146,10 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
     /// <summary>
     /// Configures the extractor to throw <paramref name="exception"/> when it reaches the
     /// item at the specified zero-based <paramref name="index"/> in the emitted sequence.
-    /// The failing item is counted (its
-    /// <see cref="ExtractorBase{TSource,TProgress}.IncrementCurrentItemCount()"/> runs) before
-    /// the exception is thrown, so progress reflects the item that caused the failure, but
-    /// the item itself is not yielded.
+    /// The
+    /// failing item is not yielded and is not counted: <c>CurrentItemCount</c> stays at the number of
+    /// items yielded before it, the same count whether the run aborts by default or through an
+    /// error policy that returns <see cref="ItemErrorAction.Abort"/>.
     /// </summary>
     /// <param name="index">The zero-based index of the item to fail on.</param>
     /// <param name="exception">The exception to throw.</param>
@@ -184,6 +184,10 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
     /// Configures the extractor to throw <paramref name="exception"/> after all items have
     /// been yielded successfully, simulating a cleanup or finalization failure.
     /// </summary>
+    /// <remarks>
+    /// A run that stops because <c>MaximumItemCount</c> was reached has completed too, so the
+    /// exception is thrown in that case as well.
+    /// </remarks>
     /// <param name="exception">The exception to throw after completion.</param>
     /// <returns>The same <see cref="FaultyExtractor{T}"/> instance, to allow chaining.</returns>
     /// <exception cref="ArgumentNullException">
@@ -295,6 +299,10 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
     /// through the error hook, in the order they occurred. Empty when no error policy is
     /// configured (faults propagate) or when no fault has fired.
     /// </summary>
+    /// <remarks>
+    /// Per run, like the stage's counters: the list is cleared each time the worker starts, so a
+    /// reused instance reports only the errors of its latest run.
+    /// </remarks>
     public IReadOnlyList<ItemErrorContext> CapturedErrors => _capturedErrors.ToArray();
 
 
@@ -323,23 +331,25 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
 
 
     // Applies the configured error policy to an injected fault. Returns true when the
-    // failing item should be skipped — routed through the base HandleItemError hook,
-    // which counts it as an error (not a processed item). Throws to abort the run, or,
-    // when no policy is configured, to preserve fail-fast behaviour (counting the
-    // failing item first, matching the ThrowAt contract).
+    // failing item should be skipped: routed through the base HandleItemError hook,
+    // which counts it as an error (not a processed item). Otherwise throws to abort the run.
+    // The failing item is never counted as processed, with or without a policy. Without one
+    // the hook is not consulted at all, so CapturedErrors stays empty on the fail-fast default.
+    // True when an error policy was configured either fluently (SkipErrors / HandleErrorsWith) or
+    // through the options record's ErrorPolicy; false leaves the stage on its fail-fast default.
+    private bool HasErrorPolicy =>
+        _onItemErrorPolicy is not null || !ReferenceEquals(ErrorPolicy, DefaultItemErrorPolicy.Abort);
+
+
+
     private bool HandleInjectedFault(int index, Exception exception)
     {
-        if (_onItemErrorPolicy is not null)
+        if (HasErrorPolicy
+            && HandleItemError(new ItemErrorContext(index + 1, exception)) == ItemErrorAction.Skip)
         {
-            if (HandleItemError(new ItemErrorContext(index + 1, exception)) == ItemErrorAction.Skip)
-            {
-                return true;
-            }
-
-            throw exception;
+            return true;
         }
 
-        IncrementCurrentItemCount();
         throw exception;
     }
 
@@ -396,17 +406,28 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
 
 
 
+    // Runs at the start of every worker invocation: per-run state starts empty, as the base
+    // counters do.
+    private void BeginRun(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+
+        _capturedErrors.Clear();
+    }
+
+
+
     /// <inheritdoc/>
     protected override async IAsyncEnumerable<T> ExtractWorkerAsync
     (
         [EnumeratorCancellation] CancellationToken token
     )
     {
-        token.ThrowIfCancellationRequested();
+        BeginRun(token);
 
-        // The wrapped source is synchronous; yield once up front to honour the async-iterator contract.
-        // Stryker disable once Statement : the yield only changes when the first item appears, not what (#452).
-        await Task.Yield();
+        // Keeps the iterator async. Not Task.Yield(): that resumes on the caller's SynchronizationContext.
+        // Stryker disable once Statement,Boolean : equivalent — the await completes synchronously (#452).
+        await Task.CompletedTask.ConfigureAwait(false);
 
         var enumerator = _items.GetEnumerator();
 
@@ -422,11 +443,6 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
                 {
                     IncrementCurrentSkippedItemCount();
                     continue;
-                }
-
-                if (CurrentItemCount >= MaximumItemCount)
-                {
-                    yield break;
                 }
 
                 var item = enumerator.Current;
@@ -449,6 +465,11 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
                 }
 
                 index++;
+
+                if (CurrentItemCount >= MaximumItemCount)
+                {
+                    break; // not yield break: a run cut at the limit has completed, so ThrowAfterCompletion fires
+                }
             }
         }
         finally
