@@ -100,7 +100,7 @@ public class FaultyExtractorTests
 
 
     [Fact]
-    public async Task ExtractAsync_when_ThrowAt_configured_counts_the_failing_item()
+    public async Task ExtractAsync_when_ThrowAt_configured_does_not_count_the_failing_item()
     {
         var sut = new FaultyExtractor<int>(new[] { 10, 20, 30, 40, 50 })
             .ThrowAt(2, new InvalidOperationException("boom"));
@@ -110,8 +110,8 @@ public class FaultyExtractorTests
             async () => await sut.ExtractAsync().ToListAsync()
         );
 
-        // Index 2 is the third item; the failing item is counted, so 2 + 1 == 3.
-        Assert.Equal(3, sut.CurrentItemCount);
+        // Index 2 is the third item. It failed, so only the two items before it are counted.
+        Assert.Equal(2, sut.CurrentItemCount);
     }
 
 
@@ -162,6 +162,32 @@ public class FaultyExtractorTests
         Assert.Same(expected, actual);
         Assert.Equal(new[] { 1, 2, 3 }, collected);
         Assert.Equal(3, sut.CurrentItemCount);
+    }
+
+
+
+    [Fact]
+    public async Task ExtractAsync_when_ThrowAfterCompletion_configured_and_MaximumItemCount_cuts_the_run_short_throws()
+    {
+        var expected = new InvalidOperationException("finalize failed");
+        var sut      = new FaultyExtractor<int>(new[] { 1, 2, 3 }, new ExtractorOptions { MaximumItemCount = 2 })
+            .ThrowAfterCompletion(expected);
+
+        var collected = new List<int>();
+
+        var actual = await Assert.ThrowsAsync<InvalidOperationException>
+        (
+            async () =>
+            {
+                await foreach (var item in sut.ExtractAsync())
+                {
+                    collected.Add(item);
+                }
+            }
+        );
+
+        Assert.Same(expected, actual);
+        Assert.Equal(new[] { 1, 2 }, collected);
     }
 
 
@@ -410,5 +436,41 @@ public class FaultyExtractorTests
     {
         public FaultyExtractorWithTimer(IEnumerable<int> items, IProgressTimer timer)
             : base(items, timer) { }
+    }
+
+
+
+    // ------------------------------------------------------------------
+    // ErrorPolicy supplied through the options record
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public async Task ExtractAsync_when_options_ErrorPolicy_skips_skips_the_injected_fault()
+    {
+        var sut = new FaultyExtractor<int>(new[] { 1, 2, 3 }, new ExtractorOptions { ErrorPolicy = _ => ItemErrorAction.Skip });
+        sut.ThrowAt(1, new FormatException("bad row"));
+
+        await sut.ExtractAsync().ToListAsync();
+
+        Assert.Equal(2, sut.CurrentItemCount);
+        Assert.Equal(1, sut.CurrentErrorItemCount);
+        Assert.Single(sut.CapturedErrors);
+    }
+
+
+
+    [Fact]
+    public async Task ExtractAsync_when_options_ErrorPolicy_aborts_rethrows_without_counting_the_item()
+    {
+        var expected = new FormatException("bad row");
+        var sut = new FaultyExtractor<int>(new[] { 1, 2, 3 }, new ExtractorOptions { ErrorPolicy = _ => ItemErrorAction.Abort });
+        sut.ThrowAt(1, expected);
+
+        var actual = await Assert.ThrowsAsync<FormatException>(async () => { await sut.ExtractAsync().ToListAsync(); });
+
+        Assert.Same(expected, actual);
+        Assert.Equal(1, sut.CurrentItemCount);
+        Assert.Equal(0, sut.CurrentErrorItemCount);
+        Assert.Single(sut.CapturedErrors);
     }
 }
