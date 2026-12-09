@@ -7,9 +7,15 @@ name: AOT / Trim Smoke
 # PublishAot + PublishTrimmed and RUNS the native binary — so an AOT regression
 # fails here, on the PR, instead of in a consumer's published app.
 #
-# The build-time trim/AOT analyzers (IsAotCompatible in the smoke csproj) already
-# run in the normal build; this job adds the real linux-x64 native link + run,
-# which can only be done on Linux.
+# The build-time trim/AOT analyzers (IsAotCompatible in each AOT project) already
+# run in the normal build; these jobs add the real native link + run, which can only
+# be done on Linux.
+#
+# Which projects: EVERY project under src/ or tests/ whose MSBuild-evaluated PublishAot
+# is true (fleet standard, standards/aot-smoke.md). Each is published and its native
+# binary run; a publish error or a non-zero exit fails the job. The job names stay
+# "PublishAot linux-x64 + run" / "PublishAot linux-arm64 + run" because the x64 one is
+# a required status check on main.
 
 on:
   # NO paths: filter on pull_request - DO NOT ADD ONE. "PublishAot linux-x64 + run" is to be a
@@ -37,7 +43,11 @@ jobs:
   aot-smoke:
     name: PublishAot linux-x64 + run
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    env:
+      RID: linux-x64
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,30 +61,90 @@ jobs:
             10.0.x
             11.0.x
 
+      - name: Discover PublishAot projects
+        id: discover
+        shell: bash
+        run: |
+          set -euo pipefail
+          list="$RUNNER_TEMP/aot-projects.txt"
+          : > "$list"
+          # Evaluated through MSBuild so a PublishAot set by Directory.Build.props (the
+          # *.Tests.Aot block) counts. A failed evaluation fails the step; it never reads as "skip".
+          while IFS= read -r proj; do
+            if ! value=$(dotnet msbuild "$proj" -noLogo -getProperty:PublishAot 2>"$RUNNER_TEMP/msbuild-eval.err"); then
+              echo "::error file=$proj::MSBuild evaluation of PublishAot failed for $proj"
+              cat "$RUNNER_TEMP/msbuild-eval.err"
+              exit 1
+            fi
+            value=$(printf '%s' "$value" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+            if [ "$value" = "true" ]; then
+              echo "PublishAot: $proj"
+              printf '%s\n' "$proj" >> "$list"
+            fi
+          done < <(git ls-files 'src/*.csproj' 'src/**/*.csproj' 'tests/*.csproj' 'tests/**/*.csproj')
+          if [ -s "$list" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No project under src/ or tests/ sets PublishAot=true - nothing to publish; passing."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The runner image normally ships clang and zlib1g-dev, so apt is skipped when both are
+      # present. apt runs only as a fallback, with retries, because a single `apt-get update`
+      # fails the job whenever the runner cannot resolve the Ubuntu mirrors.
       - name: Install Native AOT prerequisites
-        # ILC links native code with clang against zlib; ubuntu-latest ships clang
-        # but the zlib dev headers must be installed.
+        if: steps.discover.outputs.found == 'true'
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+          if command -v clang >/dev/null 2>&1 \
+            && dpkg-query -W -f='${Status}' zlib1g-dev 2>/dev/null | grep -q 'install ok installed'; then
+            echo "clang ($(clang --version | head -n 1)) and zlib1g-dev are on the runner image; apt not needed."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if sudo apt-get -o Acquire::Retries=3 update \
+              && sudo apt-get -o Acquire::Retries=3 install -y clang zlib1g-dev; then
+              exit 0
+            fi
+            echo "::warning::apt attempt $attempt of 3 failed; retrying in $((attempt * 30)) s."
+            sleep $((attempt * 30))
+          done
+          echo "::error::clang and zlib1g-dev could not be installed after 3 apt attempts."
+          exit 1
 
-      - name: Publish (Native AOT + trimmed)
-        # A trim/AOT incompatibility in the library's reachable surface fails the
-        # publish (analyzer warning -> error, or an ILC error) before the run.
-        run: >
-          dotnet publish
-          tests/Wolfgang.Etl.Abstractions.AotSmoke/Wolfgang.Etl.Abstractions.AotSmoke.csproj
-          -c Release -r linux-x64
-
-      - name: Run the published native binary
-        # No managed runtime here — the binary is fully native. A reflection path
-        # that silently no-ops or throws NotSupportedException under AOT makes the
-        # smoke exit non-zero and fails the job.
+      - name: Publish and run each native binary
+        if: steps.discover.outputs.found == 'true'
+        shell: bash
         run: |
           set -euo pipefail
-          BIN="tests/Wolfgang.Etl.Abstractions.AotSmoke/bin/Release/net10.0/linux-x64/publish/Wolfgang.Etl.Abstractions.AotSmoke"
-          "$BIN"
+          failed=0
+          while IFS= read -r proj; do
+            name=$(dotnet msbuild "$proj" -noLogo -p:Configuration=Release -getProperty:AssemblyName | tr -d '[:space:]')
+            out="$RUNNER_TEMP/aot/$RID/$name"
+            echo "::group::publish $proj ($RID)"
+            if ! dotnet publish "$proj" -c Release -r "$RID" -o "$out"; then
+              echo "::endgroup::"
+              echo "::error file=$proj::Native AOT publish failed for $proj on $RID"
+              failed=1
+              continue
+            fi
+            echo "::endgroup::"
+            bin="$out/$name"
+            if [ ! -x "$bin" ]; then
+              echo "::error file=$proj::No native binary at $bin (is OutputType Exe?)"
+              failed=1
+              continue
+            fi
+            echo "== run $bin =="
+            if "$bin" < /dev/null; then
+              echo "$proj: native binary exited 0 on $RID."
+            else
+              rc=$?
+              echo "::error file=$proj::Native binary exited $rc on $RID"
+              failed=1
+            fi
+          done < "$RUNNER_TEMP/aot-projects.txt"
+          exit "$failed"
 
   aot-smoke-arm64:
     name: PublishAot linux-arm64 + run
@@ -82,7 +152,11 @@ jobs:
     # The ARM64 hosted runner is free for public repositories only.
     runs-on: ubuntu-24.04-arm
     if: ${{ !github.event.repository.private }}
-    timeout-minutes: 15
+    timeout-minutes: 30
+    env:
+      RID: linux-arm64
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,27 +170,87 @@ jobs:
             10.0.x
             11.0.x
 
+      - name: Discover PublishAot projects
+        id: discover
+        shell: bash
+        run: |
+          set -euo pipefail
+          list="$RUNNER_TEMP/aot-projects.txt"
+          : > "$list"
+          # Evaluated through MSBuild so a PublishAot set by Directory.Build.props (the
+          # *.Tests.Aot block) counts. A failed evaluation fails the step; it never reads as "skip".
+          while IFS= read -r proj; do
+            if ! value=$(dotnet msbuild "$proj" -noLogo -getProperty:PublishAot 2>"$RUNNER_TEMP/msbuild-eval.err"); then
+              echo "::error file=$proj::MSBuild evaluation of PublishAot failed for $proj"
+              cat "$RUNNER_TEMP/msbuild-eval.err"
+              exit 1
+            fi
+            value=$(printf '%s' "$value" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+            if [ "$value" = "true" ]; then
+              echo "PublishAot: $proj"
+              printf '%s\n' "$proj" >> "$list"
+            fi
+          done < <(git ls-files 'src/*.csproj' 'src/**/*.csproj' 'tests/*.csproj' 'tests/**/*.csproj')
+          if [ -s "$list" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No project under src/ or tests/ sets PublishAot=true - nothing to publish; passing."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The runner image normally ships clang and zlib1g-dev, so apt is skipped when both are
+      # present. apt runs only as a fallback, with retries, because a single `apt-get update`
+      # fails the job whenever the runner cannot resolve the Ubuntu mirrors.
       - name: Install Native AOT prerequisites
-        # ILC links native code with clang against zlib; the runner image ships clang
-        # but the zlib dev headers must be installed.
+        if: steps.discover.outputs.found == 'true'
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+          if command -v clang >/dev/null 2>&1 \
+            && dpkg-query -W -f='${Status}' zlib1g-dev 2>/dev/null | grep -q 'install ok installed'; then
+            echo "clang ($(clang --version | head -n 1)) and zlib1g-dev are on the runner image; apt not needed."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if sudo apt-get -o Acquire::Retries=3 update \
+              && sudo apt-get -o Acquire::Retries=3 install -y clang zlib1g-dev; then
+              exit 0
+            fi
+            echo "::warning::apt attempt $attempt of 3 failed; retrying in $((attempt * 30)) s."
+            sleep $((attempt * 30))
+          done
+          echo "::error::clang and zlib1g-dev could not be installed after 3 apt attempts."
+          exit 1
 
-      - name: Publish (Native AOT + trimmed)
-        # A trim/AOT incompatibility in the library's reachable surface fails the
-        # publish (analyzer warning -> error, or an ILC error) before the run.
-        run: >
-          dotnet publish
-          tests/Wolfgang.Etl.Abstractions.AotSmoke/Wolfgang.Etl.Abstractions.AotSmoke.csproj
-          -c Release -r linux-arm64
-
-      - name: Run the published native binary
-        # No managed runtime here — the binary is fully native. A reflection path
-        # that silently no-ops or throws NotSupportedException under AOT makes the
-        # smoke exit non-zero and fails the job.
+      - name: Publish and run each native binary
+        if: steps.discover.outputs.found == 'true'
+        shell: bash
         run: |
           set -euo pipefail
-          BIN="tests/Wolfgang.Etl.Abstractions.AotSmoke/bin/Release/net10.0/linux-arm64/publish/Wolfgang.Etl.Abstractions.AotSmoke"
-          "$BIN"
+          failed=0
+          while IFS= read -r proj; do
+            name=$(dotnet msbuild "$proj" -noLogo -p:Configuration=Release -getProperty:AssemblyName | tr -d '[:space:]')
+            out="$RUNNER_TEMP/aot/$RID/$name"
+            echo "::group::publish $proj ($RID)"
+            if ! dotnet publish "$proj" -c Release -r "$RID" -o "$out"; then
+              echo "::endgroup::"
+              echo "::error file=$proj::Native AOT publish failed for $proj on $RID"
+              failed=1
+              continue
+            fi
+            echo "::endgroup::"
+            bin="$out/$name"
+            if [ ! -x "$bin" ]; then
+              echo "::error file=$proj::No native binary at $bin (is OutputType Exe?)"
+              failed=1
+              continue
+            fi
+            echo "== run $bin =="
+            if "$bin" < /dev/null; then
+              echo "$proj: native binary exited 0 on $RID."
+            else
+              rc=$?
+              echo "::error file=$proj::Native binary exited $rc on $RID"
+              failed=1
+            fi
+          done < "$RUNNER_TEMP/aot-projects.txt"
+          exit "$failed"
