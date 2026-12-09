@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796700304865,
+  "lastUpdate": 1796837893628,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -7632,6 +7632,114 @@ window.BENCHMARK_DATA = {
             "value": 9589761.526041666,
             "unit": "ns",
             "range": "± 51972.78793316729"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3faeb1adfc15b9338b74d785edc0d85e298713f8",
+          "message": "test(aot): run the unit suites as Native AOT binaries; drop AotSmoke (#1037)\n\n* ci(aot): publish and run every PublishAot project, not the AotSmoke path\n\nThe publish/run steps of both jobs now discover projects by MSBuild-evaluated\nPublishAot (fleet standard, standards/aot-smoke.md), copied from the canonical\naot-smoke.yaml. Job names are unchanged so the required check still reports.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(aot): run the unit suites as Native AOT binaries; drop AotSmoke\n\nAdds Tests.Aot for Abstractions, TestKit and ErrorPolicies (xunit.v3.aot, net10.0,\nlinked Tests.Unit sources) per the fleet standard, and removes the hand-written\nAotSmoke harness. TestKit.Xunit gets none: it is an xUnit v2 library, and the\nfiles that derive from its contract bases are excluded from the linked sources.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(adr): note that Tests.Aot replaced the AotSmoke harness (ADR 0016)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(aot): make two test helpers trim-safe and link them into Tests.Aot\n\nPropertySelectorTests builds its checked-conversion selector from the\nPropertyInfo instead of the property name (IL2026), and\nStageStateAssert.Identical<T> declares that it reads T's public properties\n([DynamicallyAccessedMembers], net5.0+ only; IL2090). With both trim\nwarnings gone, StageStateAssert, OptionsConstructorTests,\nConvenienceBaseOptionsConstructorTests and PropertySelectorTests are no\nlonger excluded from Wolfgang.Etl.Abstractions.Tests.Aot.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T12:35:18-05:00",
+          "tree_id": "31f928bf7fd06c0b4000bc8f18dc30dcffdf5a47",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/3faeb1adfc15b9338b74d785edc0d85e298713f8"
+        },
+        "date": 1796837888935,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 96548.69510904948,
+            "unit": "ns",
+            "range": "± 556.3538387159875"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 116897.45271809895,
+            "unit": "ns",
+            "range": "± 1193.1666934664674"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 9206161.53125,
+            "unit": "ns",
+            "range": "± 155925.33296100178"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 11227099.15625,
+            "unit": "ns",
+            "range": "± 117199.17894189071"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 26952.19561258952,
+            "unit": "ns",
+            "range": "± 122.78813364583566"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 27270.278569539387,
+            "unit": "ns",
+            "range": "± 158.78567251710408"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 2623781.3444010415,
+            "unit": "ns",
+            "range": "± 17748.456406460165"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 2656742.4674479165,
+            "unit": "ns",
+            "range": "± 24084.234061465577"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 27631.265711466473,
+            "unit": "ns",
+            "range": "± 170.37030012921636"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 27202.45698038737,
+            "unit": "ns",
+            "range": "± 134.92172507702097"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 61722.18595377604,
+            "unit": "ns",
+            "range": "± 249.6216138340098"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2845976.224609375,
+            "unit": "ns",
+            "range": "± 67139.60447358337"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2815532.169921875,
+            "unit": "ns",
+            "range": "± 35010.94819686638"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 6114566.661458333,
+            "unit": "ns",
+            "range": "± 51349.50028152774"
           }
         ]
       }
