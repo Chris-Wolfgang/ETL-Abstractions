@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Wolfgang.Etl.Polly.Tests.Unit" />
+    <InternalsVisibleTo Include="Wolfgang.Etl.Polly.Tests.Aot" />
   </ItemGroup>
 
   <ItemGroup>
