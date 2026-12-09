@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Native AOT test run (fleet standard, 2026-10-30).
+
+    Runs the unit tests of Wolfgang.Etl.Abstractions.Tests.Unit, compiled as a Native AOT executable with xUnit v3.
+    The 2.x project stays as it is for every TFM; this one exists only to prove the library under
+    trimming + AOT, which a JIT test run cannot.
+
+    The test sources are linked, not copied: fix a test in Tests.Unit and it is fixed here.
+    xUnit v3's in-process console runner makes this project its own executable (no
+    Microsoft.NET.Test.Sdk), and with PublishAot that executable is a native binary.
+
+    Excluded: the files that derive from the Wolfgang.Etl.TestKit.Xunit contract bases. TestKit.Xunit
+    is built on xUnit v2, which cannot load beside xUnit v3 in one assembly; those files keep running
+    under the JIT in Tests.Unit.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <!-- Follows Tests.Unit: the repo is multi-targeted, so the linked sources carry explicit usings. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- Not a dotnet-test project: build-pr.ps1 runs `dotnet test` only on IsTestProject /
+         Microsoft.NET.Test.Sdk projects. This one is published and executed by aot.yaml. -->
+    <IsTestProject>false</IsTestProject>
+    <PublishAot>true</PublishAot>
+    <PublishTrimmed>true</PublishTrimmed>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- ICU stays on: linked globalization tests use real cultures, which invariant mode rejects. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The AOT (source-generated) edition of xUnit.net v3: discovery and theory data are resolved
+         at build time, so no reflection is needed at run time. Requires net9.0+ and C#. -->
+    <PackageReference Include="xunit.v3.aot" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Wolfgang.Etl.Abstractions\Wolfgang.Etl.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Wolfgang.Etl.TestKit\Wolfgang.Etl.TestKit.csproj" />
+  </ItemGroup>
+
+  <!-- The unit tests themselves, linked from the 2.x project. -->
+  <ItemGroup>
+    <Compile Include="..\Wolfgang.Etl.Abstractions.Tests.Unit\**\*.cs" Exclude="..\Wolfgang.Etl.Abstractions.Tests.Unit\obj\**;..\Wolfgang.Etl.Abstractions.Tests.Unit\bin\**;..\Wolfgang.Etl.Abstractions.Tests.Unit\BaseClassTests\ExtractorBaseTests.cs;..\Wolfgang.Etl.Abstractions.Tests.Unit\BaseClassTests\LoaderBaseTests.cs;..\Wolfgang.Etl.Abstractions.Tests.Unit\BaseClassTests\TransformerBaseTests.cs;..\Wolfgang.Etl.Abstractions.Tests.Unit\BaseClassTests\StageStateAssert.cs;..\Wolfgang.Etl.Abstractions.Tests.Unit\BaseClassTests\OptionsConstructorTests.cs;..\Wolfgang.Etl.Abstractions.Tests.Unit\BaseClassTests\ConvenienceBaseOptionsConstructorTests.cs;..\Wolfgang.Etl.Abstractions.Tests.Unit\PropertySelectorTests.cs" Link="Unit\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
