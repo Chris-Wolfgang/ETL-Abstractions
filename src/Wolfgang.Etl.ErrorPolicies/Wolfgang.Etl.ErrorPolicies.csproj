@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Wolfgang.Etl.ErrorPolicies.Tests.Unit" />
+    <InternalsVisibleTo Include="Wolfgang.Etl.ErrorPolicies.Tests.Aot" />
   </ItemGroup>
 
   <ItemGroup>

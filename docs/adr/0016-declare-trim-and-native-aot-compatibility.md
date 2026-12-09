@@ -45,6 +45,14 @@ a real native publish.
    the default branch. The workflow has no path filter, so that its job can be a
    required status check.
 
+   **Update (2026-12-09):** the hand-written smoke app is replaced by the fleet's
+   `Tests.Aot` standard. `tests/<PackageId>.Tests.Aot` projects (Abstractions, TestKit,
+   ErrorPolicies) link each package's `Tests.Unit` sources, reference `xunit.v3.aot` and
+   set `PublishAot`; `aot.yaml` now publishes and runs every project whose
+   MSBuild-evaluated `PublishAot` is true, so the unit suites themselves run as native
+   binaries. TestKit.Xunit has none: it is an xUnit v2 library, which cannot load beside
+   xUnit v3, and the test files built on its contract bases stay JIT-only.
+
 ## Alternatives considered
 
 - **Analyzers only, no smoke test** — rejected: the analyzers see this assembly's
