@@ -5,7 +5,7 @@ This guide will help you quickly get up and running with Wolfgang.Etl.Abstractio
 ## Prerequisites
 
 - A project targeting any framework the package supports — .NET Framework 4.6.2+,
-  .NET Standard 2.0+, or .NET 5.0 through .NET 10.0.
+  .NET Standard 2.0+, or .NET 5.0 through .NET 11.0.
 - Any editor: Visual Studio 2022, Visual Studio Code, or JetBrains Rider.
 
 ## Installation

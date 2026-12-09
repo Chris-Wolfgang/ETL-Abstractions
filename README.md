@@ -102,7 +102,7 @@ tested, and released together. Their prior release history remains in the archiv
 ## Building from Source
 
 ### Prerequisites
-- [.NET SDK](https://dotnet.microsoft.com/download) - the current release (10.0); see *Supported Frameworks* for the targets that are built
+- [.NET SDK](https://dotnet.microsoft.com/download) - 11.0 (pinned by `global.json`), needed to build this repository only; see *Supported Frameworks* for the targets that are built and that your own project can use
 - [PowerShell 7](https://github.com/PowerShell/PowerShell) (`pwsh`) for the scripts under `scripts/`
 
 ### Build Steps
