@@ -1,0 +1,13 @@
+{
+  "stryker-config": {
+    "project": "Wolfgang.Etl.Polly.csproj",
+    "target-framework": "net10.0",
+    "reporters": ["progress", "json", "html"],
+    "thresholds": {
+      "high": 90,
+      "low": 66,
+      "break": 66
+    },
+    "mutation-level": "Standard"
+  }
+}
