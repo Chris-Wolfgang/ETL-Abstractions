@@ -71,7 +71,7 @@ public class PropertySelectorTests
         (
             Expression.ConvertChecked
             (
-                Expression.Property(parameter, nameof(Person.Age)),
+                Expression.Property(parameter, typeof(Person).GetProperty(nameof(Person.Age))!),
                 typeof(long)
             ),
             parameter

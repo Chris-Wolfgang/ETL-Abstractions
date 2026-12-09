@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using Xunit;
@@ -37,7 +38,11 @@ internal static class StageStateAssert
     /// <typeparam name="T">The concrete stage type under test.</typeparam>
     /// <param name="expected">The stage whose state is the reference.</param>
     /// <param name="actual">The stage that must match it.</param>
-    public static void Identical<T>(T expected, T actual) where T : notnull
+    public static void Identical<
+#if NET5_0_OR_GREATER
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
+#endif
+        T>(T expected, T actual) where T : notnull
     {
         var properties = typeof(T)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
