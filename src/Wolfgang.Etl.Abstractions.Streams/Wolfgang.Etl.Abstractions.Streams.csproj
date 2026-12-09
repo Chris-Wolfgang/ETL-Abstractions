@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Wolfgang.Etl.Abstractions.Streams.Tests.Unit" />
+    <InternalsVisibleTo Include="Wolfgang.Etl.Abstractions.Streams.Tests.Aot" />
   </ItemGroup>
 
   <ItemGroup>
