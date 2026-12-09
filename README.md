@@ -17,6 +17,7 @@ repository builds and releases four NuGet packages in lockstep.
 | Package | What it does | Docs |
 | --- | --- | --- |
 | **Wolfgang.Etl.Abstractions** [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.Abstractions.svg?logo=nuget&label=)](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/) | The core `ExtractorBase` / `LoaderBase` / `TransformerBase` types, the `EtlPipeline` composer, progress reporting, per-item error handling, and resilience seams. Zero third-party runtime dependencies. | [README](src/Wolfgang.Etl.Abstractions/README.md) |
+| **Wolfgang.Etl.Abstractions.Streams** [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.Abstractions.Streams.svg?logo=nuget&label=)](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions.Streams/) | The stream-only tier for stream-based libraries (CSV, JSON, XML): named stream sources and destinations, `MultiStreamProgress`, and the `MultiStreamExtractorBase` / `MultiStreamLoaderBase` classes that walk several streams. | [README](src/Wolfgang.Etl.Abstractions.Streams/README.md) |
 | **Wolfgang.Etl.ErrorPolicies** [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.ErrorPolicies.svg?logo=nuget&label=)](https://www.nuget.org/packages/Wolfgang.Etl.ErrorPolicies/) | Ready-made item-error policies — skip, log, and dead-letter — to assign to a stage's `ErrorPolicy`. | [README](src/Wolfgang.Etl.ErrorPolicies/README.md) |
 | **Wolfgang.Etl.TestKit** [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.TestKit.svg?logo=nuget&label=)](https://www.nuget.org/packages/Wolfgang.Etl.TestKit/) | Test doubles and harnesses — in-memory components, fault injection, delay and retry doubles, deterministic clock and progress timer. | [README](src/Wolfgang.Etl.TestKit/README.md) |
 | **Wolfgang.Etl.TestKit.Xunit** [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.TestKit.Xunit.svg?logo=nuget&label=)](https://www.nuget.org/packages/Wolfgang.Etl.TestKit.Xunit/) | xUnit **contract-test base classes** for the stage types, plus `EtlScenario` for one-expression end-to-end tests. | [README](src/Wolfgang.Etl.TestKit.Xunit/README.md) |
@@ -67,7 +68,7 @@ conformance suite for free. See each package's README (linked above) for details
 
 | Package | Target frameworks |
 | --- | --- |
-| `Wolfgang.Etl.Abstractions`, `Wolfgang.Etl.ErrorPolicies` | `net462`, `net472`, `net48`, `net481`, `netstandard2.0`, `net5.0` through `net11.0` |
+| `Wolfgang.Etl.Abstractions`, `Wolfgang.Etl.Abstractions.Streams`, `Wolfgang.Etl.ErrorPolicies` | `net462`, `net472`, `net48`, `net481`, `netstandard2.0`, `net5.0` through `net11.0` |
 | `Wolfgang.Etl.TestKit`, `Wolfgang.Etl.TestKit.Xunit` | `net462`, `net481`, `netstandard2.0`, `net5.0`, `net6.0`, `net7.0`, `net8.0`, `net10.0`, `net11.0` |
 
 No package targets `netstandard2.1`; .NET Core 3.x consumers use the `netstandard2.0` build.
