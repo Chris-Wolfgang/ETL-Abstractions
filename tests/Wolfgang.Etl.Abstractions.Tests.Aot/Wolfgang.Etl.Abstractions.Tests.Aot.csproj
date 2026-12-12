@@ -31,6 +31,11 @@
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
     <!-- ICU stays on: linked globalization tests use real cultures, which invariant mode rejects. -->
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- xUnit1051 (pass TestContext.Current.CancellationToken) is an xUnit v3 rule, and these sources
+         are the linked xUnit v2 Tests.Unit files, where TestContext.Current does not exist. Many of
+         them also call the token-less overloads on purpose, because those overloads are what they
+         test. Silenced here only, so the v2 project and any v3-native test code keep the rule. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
