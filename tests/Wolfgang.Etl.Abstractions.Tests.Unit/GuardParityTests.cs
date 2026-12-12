@@ -157,7 +157,7 @@ public class GuardParityTests
     {
         using var sut = new GuardExtractor();
 
-        var ex = Assert.Throws<ArgumentNullException>(() => sut.ExtractAsync(null!));
+        var ex = ThrowsArgumentNull(sut, static s => s.ExtractAsync(null!));
 
         Assert.Equal("progress", ex.ParamName);
     }
@@ -193,7 +193,7 @@ public class GuardParityTests
     {
         using var sut = new GuardTransformer();
 
-        var ex = Assert.Throws<ArgumentNullException>(() => sut.TransformAsync(null!));
+        var ex = ThrowsArgumentNull(sut, static s => s.TransformAsync(null!));
 
         Assert.Equal("items", ex.ParamName);
     }
@@ -236,4 +236,13 @@ public class GuardParityTests
         Assert.Empty(run.Items);
         Assert.Equal(0, Assert.Single(run.Reports).CurrentItemCount);
     }
+
+
+
+    /// <summary>
+    /// Runs <paramref name="call"/> on <paramref name="sut"/> and returns the <see cref="ArgumentNullException"/>
+    /// it throws. The stage is passed in rather than captured, so no lambda closes over a <c>using</c> variable.
+    /// </summary>
+    private static ArgumentNullException ThrowsArgumentNull<TStage>(TStage sut, Func<TStage, object> call) =>
+        Assert.Throws<ArgumentNullException>(() => call(sut));
 }
