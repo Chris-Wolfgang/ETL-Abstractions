@@ -67,14 +67,19 @@ public class DisposeStagesTests
         {
             await foreach (var _ in items)
             {
-                if (_throwOnLoad)
-                {
-                    throw new InvalidOperationException("load failed");
-                }
+                ThrowIfConfiguredToFail();
             }
         }
 
         public void Dispose() => Disposed = true;
+
+        private void ThrowIfConfiguredToFail()
+        {
+            if (_throwOnLoad)
+            {
+                throw new InvalidOperationException("load failed");
+            }
+        }
     }
 
 
