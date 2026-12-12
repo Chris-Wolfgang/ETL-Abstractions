@@ -8,7 +8,7 @@ namespace Wolfgang.Etl.Abstractions.Tests.Unit;
 public class PropertySelectorTests
 {
     [ExcludeFromCodeCoverage]
-    private class Address
+    private sealed class Address
     {
         public string City { get; set; } = string.Empty;
     }
