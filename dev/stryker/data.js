@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796538206909,
+  "lastUpdate": 1797142868208,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "Mutation score": [
@@ -459,6 +459,43 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/0d4d39e73cd36bc6972a0f487ea9a5efd29164a2"
         },
         "date": 1796538202491,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Abstractions.Tests.Unit)",
+            "value": 98.65,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.TestKit.Tests.Unit)",
+            "value": 98.93,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d9c3fac592b3d3efaa0dfb979065a864b45af24e",
+          "message": "test: clear the last three InspectCode findings in Tests.Unit (S3260, S3267, RedundantUsingDirective) (#1427)\n\n* test: clear the last three InspectCode findings in Tests.Unit (S3260, S3267, RedundantUsingDirective)\n\n- PropertySelectorTests.Address is never derived from: mark it sealed (S3260).\n- DisposeStagesTests.TrackingLoader: the loop body is now a call, not a bare if (S3267).\n- StageStateAssert: System.Diagnostics.CodeAnalysis is only used under NET5_0_OR_GREATER,\n  so the using sits inside the same #if (RedundantUsingDirective on the older TFMs).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: keep DisposeStagesTests line numbers stable in the S3267 fix\n\nThe helper-method version shifted the two ThrowingDisposable* Dispose lines by five,\nwhich re-minted the dismissed S3877 alerts #865/#866 as new alerts #2924/#2925 on this\nPR. The loop now filters with Where() in place (same number of lines, same behaviour:\nevery item is pulled, and with _throwOnLoad set the first one fails the load).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T16:18:50Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/d9c3fac592b3d3efaa0dfb979065a864b45af24e"
+        },
+        "date": 1797142863162,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
