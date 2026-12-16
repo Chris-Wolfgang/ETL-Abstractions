@@ -161,7 +161,7 @@ internal class FibonacciExtractor : IExtractWithProgressAndCancellationAsync<int
         for (var x = 0; x < 10; ++x)
         {
             // You can either throw an exception if cancellation is requested 
-            // token.ThrowIfCancellationRequested();
+            // by calling token.ThrowIfCancellationRequested() at this point,
 
             // or gracefully handle it.
             if (token.IsCancellationRequested)
