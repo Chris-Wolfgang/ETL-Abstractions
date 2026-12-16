@@ -32,7 +32,7 @@ namespace Wolfgang.Etl.TestKit;
 /// </example>
 public sealed class RecordingMiddleware<T> : IItemMiddleware<T>
 {
-    private readonly List<T> _observed = new List<T>();
+    private readonly SynchronizedList<T> _observed = new SynchronizedList<T>();
     private readonly Func<T, MiddlewareResult<T>>? _policy;
 
 

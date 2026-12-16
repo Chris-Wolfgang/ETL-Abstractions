@@ -56,7 +56,7 @@ public class TestLoader<T> : LoaderBase<T, Report>
     // ------------------------------------------------------------------
 
     private readonly bool _collectItems;
-    private readonly List<T> _buffer = new List<T>();
+    private readonly SynchronizedList<T> _buffer = new SynchronizedList<T>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;

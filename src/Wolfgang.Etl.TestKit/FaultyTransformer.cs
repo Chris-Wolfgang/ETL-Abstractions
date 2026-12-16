@@ -52,7 +52,7 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
     private readonly HashSet<int> _duplicateAt = new HashSet<int>();
     private Exception? _throwAfterCompletion;
     private Func<ItemErrorContext, ItemErrorAction>? _onItemErrorPolicy;
-    private readonly List<ItemErrorContext> _capturedErrors = new List<ItemErrorContext>();
+    private readonly SynchronizedList<ItemErrorContext> _capturedErrors = new SynchronizedList<ItemErrorContext>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;

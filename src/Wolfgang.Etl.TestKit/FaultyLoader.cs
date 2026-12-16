@@ -51,12 +51,12 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
     // ------------------------------------------------------------------
 
     private readonly bool _collectItems;
-    private readonly List<T> _buffer = new List<T>();
+    private readonly SynchronizedList<T> _buffer = new SynchronizedList<T>();
     private readonly Dictionary<int, Exception> _throwAt = new Dictionary<int, Exception>();
     private readonly HashSet<int> _duplicateAt = new HashSet<int>();
     private Exception? _throwAfterCompletion;
     private Func<ItemErrorContext, ItemErrorAction>? _onItemErrorPolicy;
-    private readonly List<ItemErrorContext> _capturedErrors = new List<ItemErrorContext>();
+    private readonly SynchronizedList<ItemErrorContext> _capturedErrors = new SynchronizedList<ItemErrorContext>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;

@@ -55,7 +55,7 @@ public class SnapshotTestLoader<T> : LoaderBase<T, Report>
     // Fields
     // ------------------------------------------------------------------
 
-    private readonly List<T> _buffer = new List<T>();
+    private readonly SynchronizedList<T> _buffer = new SynchronizedList<T>();
     private readonly Func<T, string> _formatter;
 
 
@@ -145,7 +145,7 @@ public class SnapshotTestLoader<T> : LoaderBase<T, Report>
     /// The formatted, newline-joined snapshot, or <see cref="string.Empty"/> when no items have been
     /// captured.
     /// </value>
-    public string Snapshot => string.Join("\n", _buffer.Select(_formatter));
+    public string Snapshot => string.Join("\n", _buffer.ToArray().Select(_formatter));
 
 
 
