@@ -28,7 +28,7 @@ public sealed class ItemErrorContext
     }
 
     /// <summary>
-    /// The 1-based ordinal of the failed item within the current run.
+    /// The 1-based position of the failed item in the stage's input for the current run, counting the items skipped by <c>SkipItemCount</c> (a stage that reads text may report its line or record number instead).
     /// </summary>
     public long ItemNumber { get; }
 
