@@ -403,13 +403,14 @@ public abstract class TransformerBase<TSource, TDestination, TProgress>
             var enumerator = outcome.GetEnumerator(() => WrapWorkerExecution(ct => TransformWorkerAsync(items, ct), token), token);
             try
             {
-                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host (no
-                // synchronization context), so the flipped mutant is unkillable (#452).
                 while (true)
                 {
                     bool moved;
                     try
                     {
+                        // Placed on this statement, not the loop, so it covers only the ConfigureAwait literal (#1433).
+                        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host (no
+                        // synchronization context), so the flipped mutant is unkillable (#452).
                         moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
                     }
                     catch
