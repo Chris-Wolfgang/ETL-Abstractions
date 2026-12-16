@@ -18,14 +18,8 @@ the job) when the mutation score drops below it.
 | `Wolfgang.Etl.Abstractions` | `tests/Wolfgang.Etl.Abstractions.Tests.Unit/stryker-config.json` | **80 %** | 80 | 90 |
 | `Wolfgang.Etl.TestKit` | `tests/Wolfgang.Etl.TestKit.Tests.Unit/stryker-config.json` | **70 %** | 70 | 90 |
 | `Wolfgang.Etl.ErrorPolicies` | `tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit/stryker-config.json` | **80 %** | 80 | 90 |
-| `Wolfgang.Etl.TestKit.Xunit` | `tests/Wolfgang.Etl.TestKit.Xunit.Tests.Unit/stryker-config.json` | **30 %** | 30 | 90 |
 
-`Wolfgang.Etl.TestKit.Xunit` (the contract suites) scored 33.05 % when its configuration was added
-(2026-12-16, Stryker 5.0.0, local run: 350 killed / 704 survived / 6 timeout of 1060 tested). Its
-tests run each contract suite over compliant doubles only, so a mutant that weakens an assertion
-survives: nothing yet runs a contract against a deliberately non-compliant stage. The floor locks in
-today's score so a contract test that stops checking anything shows up; the survivors are the list
-of contract assertions that still need a broken-stage test (#1457).
+`Wolfgang.Etl.TestKit.Xunit` has no configuration and is not mutation-tested.
 
 Scores for `Wolfgang.Etl.Abstractions`:
 
