@@ -21,7 +21,7 @@ public interface ITransformStageWithProgress<TSource, out TProgress> : ITransfor
     /// is a plain <see cref="ITransformStage{TSource}"/> — progress can only be set once.
     /// </summary>
     /// <param name="progress">The progress sink to forward reports to.</param>
-    /// <returns>The same stage, typed as <see cref="ITransformStage{TSource}"/>.</returns>
+    /// <returns>A stage with the progress sink attached, typed as <see cref="ITransformStage{TSource}"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="progress"/> is <see langword="null"/>.</exception>
     ITransformStage<TSource> WithProgress(IProgress<TProgress> progress);
 }
