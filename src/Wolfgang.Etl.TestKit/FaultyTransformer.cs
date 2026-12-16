@@ -335,7 +335,15 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
         if (!_progressTimerWired)
         {
             _progressTimerWired = true;
-            _elapsedHandler = () => progress.Report(CreateProgressReport());
+            _elapsedHandler = () =>
+            {
+                // Dispose clears _elapsedHandler. A subscription that raced Dispose can still be
+                // attached to the caller's timer, so the handler checks before reporting (#1458).
+                if (_elapsedHandler is not null)
+                {
+                    progress.Report(CreateProgressReport());
+                }
+            };
             _progressTimer.Elapsed += _elapsedHandler;
         }
 
@@ -363,6 +371,11 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
             _progressTimer.Elapsed -= _elapsedHandler;
             _elapsedHandler = null;
         }
+
+        // A disposed double never wires the tick handler, even when a run that began before
+        // Dispose builds its progress timer afterwards; otherwise ticks reach the run's progress
+        // sink after Dispose has returned (#1458).
+        _progressTimerWired = true;
 
         base.Dispose(disposing);
     }
