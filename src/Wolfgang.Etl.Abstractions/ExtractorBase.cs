@@ -390,16 +390,17 @@ public abstract class ExtractorBase<TSource, TProgress>
             // ConfiguredCancelableAsyncEnumerable, which Microsoft.Coyote cannot control, so the Coyote
             // dispose-race test could not run. MoveNextAsync().ConfigureAwait(false) keeps the same
             // no-context continuation (the #363 deadlock fix) as a ConfiguredValueTaskAwaitable Coyote controls.
-            var enumerator = WrapWorkerExecution(ExtractWorkerAsync, token).GetAsyncEnumerator(token);
+            var enumerator = outcome.GetEnumerator(() => WrapWorkerExecution(ExtractWorkerAsync, token), token);
             try
             {
-                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host (no
-                // synchronization context), so the flipped mutant is unkillable (#452).
                 while (true)
                 {
                     bool moved;
                     try
                     {
+                        // Placed on this statement, not the loop, so it covers only the ConfigureAwait literal (#1433).
+                        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host (no
+                        // synchronization context), so the flipped mutant is unkillable (#452).
                         moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
                     }
                     catch
