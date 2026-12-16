@@ -354,7 +354,7 @@ public class FaultyLoaderTests
         Assert.Null(exception);
 
         // Neither the run nor the loader's Dispose disposed the caller-owned timer (#1444).
-        Assert.Null(Record.Exception(() => timer.Fire()));
+        Assert.Null(Record.Exception(timer.Fire));
     }
 
 

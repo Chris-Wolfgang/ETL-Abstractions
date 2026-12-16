@@ -348,29 +348,6 @@ public class TestLoaderTests
 
 
     [Fact]
-    public async Task A_second_run_with_the_same_injected_timer_reports_to_the_second_runs_sink()
-    {
-        // #1444: the Elapsed handler is wired once, but it must report to the current run's sink,
-        // and the first run must not leave the caller's timer disposed.
-        using var timer = new ManualProgressTimer();
-        var firstReports = 0;
-        var secondReports = 0;
-        var loader = new TestLoaderWithTimer(collectItems: false, timer);
-
-        await loader.LoadAsync(new TestExtractor<int>(new List<int> { 1, 2 }).ExtractAsync(), new SynchronousProgress<Report>(_ => firstReports++));
-        await loader.LoadAsync(new TestExtractor<int>(new List<int> { 3, 4 }).ExtractAsync(), new SynchronousProgress<Report>(_ => secondReports++));
-        var firstBeforeTick = firstReports;
-        var secondBeforeTick = secondReports;
-
-        timer.Fire();
-
-        Assert.Equal(firstBeforeTick, firstReports);
-        Assert.Equal(secondBeforeTick + 1, secondReports);
-    }
-
-
-
-    [Fact]
     public async Task Dispose_after_a_completed_run_unsubscribes_and_leaves_the_injected_timer_usable()
     {
         using var timer = new ManualProgressTimer();
@@ -388,7 +365,7 @@ public class TestLoaderTests
         Assert.Null(exception);
 
         // Neither the run nor the loader's Dispose disposed the caller-owned timer (#1444).
-        Assert.Null(Record.Exception(() => timer.Fire()));
+        Assert.Null(Record.Exception(timer.Fire));
     }
 
 
@@ -414,5 +391,28 @@ public class TestLoaderTests
     {
         public TestLoaderWithTimer(bool collectItems, IProgressTimer timer)
             : base(collectItems, timer) { }
+    }
+
+
+
+    [Fact]
+    public async Task A_second_run_with_the_same_injected_timer_reports_to_the_second_runs_sink()
+    {
+        // #1444: the Elapsed handler is wired once, but it must report to the current run's sink,
+        // and the first run must not leave the caller's timer disposed.
+        using var timer = new ManualProgressTimer();
+        var firstReports = 0;
+        var secondReports = 0;
+        var loader = new TestLoaderWithTimer(collectItems: false, timer);
+
+        await loader.LoadAsync(new TestExtractor<int>(new List<int> { 1, 2 }).ExtractAsync(), new SynchronousProgress<Report>(_ => firstReports++));
+        await loader.LoadAsync(new TestExtractor<int>(new List<int> { 3, 4 }).ExtractAsync(), new SynchronousProgress<Report>(_ => secondReports++));
+        var firstBeforeTick = firstReports;
+        var secondBeforeTick = secondReports;
+
+        timer.Fire();
+
+        Assert.Equal(firstBeforeTick, firstReports);
+        Assert.Equal(secondBeforeTick + 1, secondReports);
     }
 }

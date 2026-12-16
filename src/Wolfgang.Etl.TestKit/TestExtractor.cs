@@ -62,7 +62,6 @@ public class TestExtractor<T> : ExtractorBase<T, Report>
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
-    private IProgress<Report>? _currentProgress;
 
 
 
@@ -687,6 +686,11 @@ public class TestExtractor<T> : ExtractorBase<T, Report>
     // ------------------------------------------------------------------
     // ExtractorBase overrides
     // ------------------------------------------------------------------
+
+    // The current run's progress sink, read by the Elapsed handler that is wired once (#1444).
+    private IProgress<Report>? _currentProgress;
+
+
 
     /// <inheritdoc/>
     protected override IProgressTimer CreateProgressTimer(IProgress<Report> progress)

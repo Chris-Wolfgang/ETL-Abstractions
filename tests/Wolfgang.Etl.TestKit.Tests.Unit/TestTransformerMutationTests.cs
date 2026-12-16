@@ -34,7 +34,11 @@ public class TestTransformerMutationTests
 
         // The wrapper forwards Elapsed to the injected timer; a base-built timer would not.
         var forwarded = 0;
-        void Handler() => forwarded++;
+        void Handler()
+        {
+            forwarded++;
+        }
+
         result.Elapsed += Handler;
         timer.Fire();
         result.Elapsed -= Handler;
