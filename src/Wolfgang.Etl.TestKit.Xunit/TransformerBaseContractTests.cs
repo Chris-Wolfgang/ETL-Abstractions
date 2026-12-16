@@ -469,9 +469,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
         await enumerator.MoveNextAsync().ConfigureAwait(false);
         var callbacksBeforeTick = callbacks;
         timer.Tick();
-
-        // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
-        Assert.Equal(callbacksBeforeTick + 1, callbacks);
+        Assert.Equal(callbacksBeforeTick + 1, callbacks); // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
     }
 
 
@@ -639,9 +637,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
         await enumerator.MoveNextAsync().ConfigureAwait(false);
         var callbacksBeforeTick = callbacks;
         timer.Tick();
-
-        // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
-        Assert.Equal(callbacksBeforeTick + 1, callbacks);
+        Assert.Equal(callbacksBeforeTick + 1, callbacks); // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
     }
 
 
