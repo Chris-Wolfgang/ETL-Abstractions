@@ -130,6 +130,13 @@ jobs:
 
           # Projects whose tests ran; checked after the loop.
           $ranProjectCount = 0
+
+          # Test assemblies that ran with the coverage collector attached. "Verify coverage
+          # threshold" requires a coverage row for each, as pr.yaml Stages 1-3 do, so an
+          # assembly whose coverage was never collected fails instead of dropping out of the
+          # gate. Named by the same rule that gate uses to recognise test assemblies.
+          $ranWithCoverageFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          Set-Content -Path $ranWithCoverageFile -Value @()
           
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
@@ -230,6 +237,7 @@ jobs:
             }
             
             Write-Host "Detected frameworks: $($frameworks -join ', ')" -ForegroundColor Cyan
+            $collectedCoverage = $false
 
             # Only projects that really run tests, decided as pr.yaml Stages 4 and 5 decide
             # it: IsTestProject=true runs; an explicit IsTestProject=false (an AOT smoke
@@ -285,6 +293,7 @@ jobs:
                   Write-Host "::error file=$($testProj.FullName)::Zero tests ran (no explicit TargetFramework) - the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the release instead."
                   exit 1
                 }
+                $collectedCoverage = $true
                 
                 continue
               }
@@ -307,6 +316,7 @@ jobs:
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
                   --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
+                $collectedCoverage = $true
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -333,6 +343,10 @@ jobs:
               }
             }
             $ranProjectCount++
+            if ($collectedCoverage) {
+              $asmMatch = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+              Add-Content -Path $ranWithCoverageFile -Value $(if ($asmMatch.Success) { $asmMatch.Groups[1].Value.Trim() } else { $testProj.BaseName })
+            }
             Write-Host ""
           }
           if ($ranProjectCount -eq 0) {
@@ -413,6 +427,23 @@ jobs:
           if (-not $coverageFound) {
             Write-Error "❌ Failed to parse coverage data from Summary.txt - cannot enforce threshold"
             exit 1
+          }
+
+          # Every test assembly that ran with the collector attached (recorded by the test
+          # step) must have a row: a missing row means its coverage was never collected, and
+          # the loop above gates only the rows that are present. Mirrors pr.yaml Stage 1.
+          $ranWithCoverageFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          if (-not (Test-Path $ranWithCoverageFile)) {
+            Write-Error "❌ $ranWithCoverageFile is missing - cannot tell which test assemblies must have coverage"
+            exit 1
+          }
+          foreach ($asm in @(Get-Content $ranWithCoverageFile | Where-Object { $_.Trim() } | Sort-Object -Unique)) {
+            $hasRow = @($summaryContent | Where-Object { $_ -match "^$([regex]::Escape($asm))\s" }).Count -gt 0
+            if (-not $hasRow) {
+              Write-Host "Checking test module: '$asm' - Coverage: none collected" -ForegroundColor Cyan
+              Write-Host "  ❌ FAIL: tests ran but no coverage was recorded (is coverlet.collector referenced?)" -ForegroundColor Red
+              $failedModules += "$asm (no coverage data)"
+            }
           }
           
           if ($failedModules.Count -gt 0) {
