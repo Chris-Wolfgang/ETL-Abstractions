@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Wolfgang.Etl.Abstractions;
@@ -18,6 +20,30 @@ internal sealed class RunOutcome
     /// <see langword="true"/> once the worker has thrown, from an item or from its cleanup.
     /// </summary>
     internal bool Failed { get; set; }
+
+
+
+    /// <summary>
+    /// Starts the worker and gets its enumerator. A worker (or <c>WorkerResilience</c>) that throws
+    /// before returning its sequence has failed, so the exception is noted here before it continues
+    /// to the caller; otherwise a throwing final report could replace it (#1431).
+    /// </summary>
+    /// <typeparam name="T">The item type the worker yields.</typeparam>
+    /// <param name="startWorker">Calls the worker and returns its sequence.</param>
+    /// <param name="token">The token passed to the enumerator.</param>
+    /// <returns>The worker's enumerator.</returns>
+    internal IAsyncEnumerator<T> GetEnumerator<T>(Func<IAsyncEnumerable<T>> startWorker, CancellationToken token)
+    {
+        try
+        {
+            return startWorker().GetAsyncEnumerator(token);
+        }
+        catch
+        {
+            Failed = true;
+            throw;
+        }
+    }
 
 
 
