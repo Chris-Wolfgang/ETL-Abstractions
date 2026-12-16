@@ -36,7 +36,7 @@ public interface IExtractWithProgressAndCancellationAsync<out TSource, out TProg
     /// <summary>
     /// Asynchronously extracts data of type <typeparamref name="TSource"/> from a source.
     /// </summary>
-    /// <param name="progress">A provider for progress updates.</param>
+    /// <param name="progress">A provider for progress updates. A run that completes reports to it at least once, even over an empty source, because the run ends with a final report.</param>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>
     /// IAsyncEnumerable&lt;TSource&gt; - The result may be an empty sequence if no data is available or if the extraction fails.
@@ -45,7 +45,7 @@ public interface IExtractWithProgressAndCancellationAsync<out TSource, out TProg
     /// The extractor should be able to handle cancellation requests gracefully.
     /// If the caller doesn't plan on cancelling the extraction, they can pass CancellationToken.None.
     /// </remarks>
-    /// <exception cref="ArgumentNullException">The value of progress is null</exception>
+    /// <exception cref="ArgumentNullException">The value of progress is null. Thrown when the method is called, before the sequence is enumerated.</exception>
     IAsyncEnumerable<TSource> ExtractAsync
     (
         IProgress<TProgress> progress,
