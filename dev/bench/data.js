@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796852353148,
+  "lastUpdate": 1797432798815,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -7848,6 +7848,114 @@ window.BENCHMARK_DATA = {
             "value": 5335963.658854167,
             "unit": "ns",
             "range": "± 64927.61153506899"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3ed5a3d6b2b62c298f099912f2b28fa3519125a0",
+          "message": "test: scope the ConfigureAwait Stryker exclusions to the ConfigureAwait statement (#1498)\n\n* test: scope the ConfigureAwait Stryker exclusions to the ConfigureAwait statement\n\nStryker 5 applies \"disable once\" to the whole following statement, so\nthe comment above while (true) in ExtractorBase/TransformerBase and above\nthe await foreach in MiddlewareExtensions hid every Boolean/Negate mutant\nin those loops. The comment now sits on the statement holding the\nConfigureAwait literal (the await foreach source moves to its own local).\n\nCloses #1433\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: keep MiddlewareExtensions line-neutral above the dismissed S3267\n\nThe first Iterate edit added 3 lines and moved a dismissed S3267 finding\n(MiddlewareExtensions.cs:102) to 106, where it was re-minted as #2930 on\nthe PR ref. The first site is now line-neutral: no extra comment or\nblank line, and one of the two blank lines before Iterate removed.\n\nRefs #1433\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-16T09:49:54-05:00",
+          "tree_id": "f2caad411967286d33174a6521ef6cf4c72dde97",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/3ed5a3d6b2b62c298f099912f2b28fa3519125a0"
+        },
+        "date": 1797432794782,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 107543.76629638672,
+            "unit": "ns",
+            "range": "± 819.0999881321934"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 130562.30163574219,
+            "unit": "ns",
+            "range": "± 355.43969490015166"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 11462197.088541666,
+            "unit": "ns",
+            "range": "± 161200.0889134106"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 13046694.869791666,
+            "unit": "ns",
+            "range": "± 4936.114944438621"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 32885.63190714518,
+            "unit": "ns",
+            "range": "± 55.88966562720849"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 34583.832763671875,
+            "unit": "ns",
+            "range": "± 17.778883429904592"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 3255419.716796875,
+            "unit": "ns",
+            "range": "± 5853.3183869982795"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 3373410.701171875,
+            "unit": "ns",
+            "range": "± 705.3154039802313"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 28507.686147054035,
+            "unit": "ns",
+            "range": "± 29.492728627247867"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 28255.603576660156,
+            "unit": "ns",
+            "range": "± 31.09111084219533"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 72735.68851725261,
+            "unit": "ns",
+            "range": "± 81.18207372688077"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2835889.14453125,
+            "unit": "ns",
+            "range": "± 281.6575584097657"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2800782.5423177085,
+            "unit": "ns",
+            "range": "± 1885.6355103068847"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 7206871.776041667,
+            "unit": "ns",
+            "range": "± 1400.906483446394"
           }
         ]
       }
