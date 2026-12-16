@@ -922,6 +922,13 @@ jobs:
           user: Chris-Wolfgang
 
       - name: Publish to NuGet
+        # A package version can be pushed only once. If it is already on nuget.org (a re-run after
+        # a later job failed), the step compares that package's contents with the one this run
+        # packed: identical (a "Re-run failed jobs" re-run, which reuses this run's artifact) is
+        # skipped; different (a full re-run repacks, and every pack stamps new entry times) fails
+        # the job, so the attestation and release assets below never describe bytes other than
+        # the ones nuget.org serves (#1492). nuget.org adds its repository signature
+        # (.signature.p7s) to every package, so that entry is left out of the comparison.
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
@@ -932,18 +939,69 @@ jobs:
             Write-Warning "No .nupkg files found - nothing to publish"
             exit 0
           }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          # id and version from the package's own .nuspec, lower-cased as the flat container wants them.
+          function Get-PackageIdentity([string]$Path) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+            try {
+              $entry = @($zip.Entries | Where-Object { $_.FullName -notmatch '/' -and $_.FullName -like '*.nuspec' })[0]
+              $reader = [System.IO.StreamReader]::new($entry.Open())
+              try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+              return @{ Id = $nuspec.package.metadata.id.ToLowerInvariant(); Version = $nuspec.package.metadata.version.ToLowerInvariant() }
+            } finally { $zip.Dispose() }
+          }
+
+          # One line per zip entry (name, timestamp, SHA-256), without nuget.org's repository signature.
+          function Get-EntryDigest([string]$Path) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try {
+              $lines = foreach ($e in ($zip.Entries | Where-Object { $_.FullName -ne '.signature.p7s' } | Sort-Object FullName)) {
+                $stream = $e.Open()
+                try { $hash = [Convert]::ToHexString($sha.ComputeHash($stream)) } finally { $stream.Dispose() }
+                "$($e.FullName)|$($e.LastWriteTime.ToString('o'))|$hash"
+              }
+              return ($lines -join "`n")
+            } finally { $sha.Dispose(); $zip.Dispose() }
+          }
           
           foreach ($package in $packages) {
+            $identity = Get-PackageIdentity $package.FullName
+            $url = "https://api.nuget.org/v3-flatcontainer/$($identity.Id)/$($identity.Version)/$($identity.Id).$($identity.Version).nupkg"
+            $published = Join-Path $env:RUNNER_TEMP "published-$($package.Name)"
+            $status = 0
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $published -ErrorAction Stop
+              $status = 200
+            } catch {
+              if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+              if ($status -ne 404) {
+                Write-Host "::error::Could not check whether $($package.Name) is already on nuget.org ($url): $($_.Exception.Message)"
+                exit 1
+              }
+            }
+
+            if ($status -eq 200) {
+              if ((Get-EntryDigest $package.FullName) -ceq (Get-EntryDigest $published)) {
+                Write-Host "⏭️  $($package.Name) is already on nuget.org with the same contents - not pushing it again." -ForegroundColor Yellow
+                continue
+              }
+              Write-Host "::error::$($package.Name) is already on nuget.org with different contents: this run repacked it (a full re-run of a release that had already pushed). Attesting and attaching this run's bytes would describe a package nuget.org does not serve. Re-run only the failed jobs of the run that pushed it, or release a new version. See docs/RELEASE-WORKFLOW-SETUP.md."
+              exit 1
+            }
+
             Write-Host "📤 Publishing $($package.Name) to NuGet.org" -ForegroundColor Cyan
             
+            # No --skip-duplicate: a version the check above did not see (the flat container can lag
+            # a push by minutes) must fail here rather than pass without being compared.
             dotnet nuget push $package.FullName `
               --api-key $env:NUGET_API_KEY `
-              --source https://api.nuget.org/v3/index.json `
-              --skip-duplicate
+              --source https://api.nuget.org/v3/index.json
             
-            # Exit code 0 = success, 409 would be duplicate (handled by --skip-duplicate flag)
             if ($LASTEXITCODE -ne 0) {
-              Write-Error "❌ Failed to publish $($package.Name)"
+              Write-Error "❌ Failed to publish $($package.Name) (a 409 Conflict means it was pushed moments ago and is not on the flat container yet: wait, then re-run the failed jobs)"
               exit $LASTEXITCODE
             }
             
