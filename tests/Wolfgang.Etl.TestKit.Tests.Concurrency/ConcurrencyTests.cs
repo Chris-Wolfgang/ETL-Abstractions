@@ -183,18 +183,16 @@ public sealed class ConcurrencyTests
     private static async Task TickRacingDisposeScenario()
     {
         var timer = new RaisableTimer();
+
+        // Started up front, as the base CreateProgressTimer does; FaultyExtractor returns an
+        // injected timer as it is.
+        timer.Start(intervalMilliseconds: 1);
         var extractor = new TimerInjectedExtractor(Enumerable.Range(0, ItemCount), timer);
         var disposed = new StrongBox<bool>();
-        var reportAfterDispose = new StrongBox<bool>();
+        var reportsAfterDispose = new StrongBox<int>();
         var progress = new CallbackProgress
         (
-            () =>
-            {
-                if (_tickStartedAfterDispose)
-                {
-                    Volatile.Write(ref reportAfterDispose.Value, true);
-                }
-            }
+            () => Interlocked.Add(ref reportsAfterDispose.Value, _tickStartedAfterDispose ? 1 : 0)
         );
 
         var enumerate = Task.Run(() => DrainAsync(() => extractor.ExtractAsync(progress)));
@@ -241,7 +239,7 @@ public sealed class ConcurrencyTests
         );
         Specification.Assert
         (
-            !Volatile.Read(ref reportAfterDispose.Value),
+            Volatile.Read(ref reportsAfterDispose.Value) == 0,
             "A progress-timer tick reached the progress callback after Dispose had returned."
         );
     }
