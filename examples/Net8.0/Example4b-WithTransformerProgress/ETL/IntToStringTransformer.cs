@@ -45,6 +45,8 @@ internal class IntToStringTransformer
 
     public async IAsyncEnumerable<string> TransformAsync(IAsyncEnumerable<int> items, IProgress<EtlProgress> progress)
     {
+        ArgumentNullException.ThrowIfNull(progress);
+
         Console.WriteLine($"{ConsoleColors.Green}Transforming{ConsoleColors.Reset} integers to strings asynchronously...\n");
 
         var count = 0;
