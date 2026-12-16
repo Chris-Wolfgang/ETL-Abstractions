@@ -805,6 +805,17 @@ jobs:
             echo ""
           done
 
+          # Every skip above is per project (no TFM in this stage's allowlist, not a test
+          # project, opted out), and nothing else checks that a project ran: a tree where
+          # every project is skipped would run zero tests and leave this stage green.
+          if [ ! -s "$ran_assemblies_file" ]; then
+            if find ./src -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -print -quit 2>/dev/null | grep -q .; then
+              echo "::error::No test project ran in this stage, but ./src contains projects - every project under ./tests was skipped. Refusing to pass with zero tests run."
+              exit 1
+            fi
+            echo "ℹ️  No test project ran and no ./src projects - nothing to test (template-pack / in-dev shape)."
+          fi
+
       - name: Check for coverage files
         id: check-coverage
         run: |
@@ -1087,6 +1098,8 @@ jobs:
           # netcoreapp3.1 are tested below without the XPlat collector by design, so a project
           # targeting only those must not be expected to have a coverage row.
           $ranAssemblies = @()
+          # Projects whose tests ran, coverage-collecting or not (see the check after the loop).
+          $ranProjectCount = 0
 
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
@@ -1225,7 +1238,19 @@ jobs:
               $asmMatch = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
               $ranAssemblies += if ($asmMatch.Success) { $asmMatch.Groups[1].Value.Trim() } else { $testProj.BaseName }
             }
+            $ranProjectCount++
             Write-Host ""
+          }
+
+          # Every skip above is per project (no TFM in this stage's allowlist, not a test
+          # project, integration-only), and nothing else checks that a project ran: a tree
+          # where every project is skipped would run zero tests and leave this stage green.
+          if ($ranProjectCount -eq 0) {
+            if ($srcHasProjects) {
+              Write-Host "::error::No test project ran in this stage, but ./src contains projects - every project under ./tests was skipped. Refusing to pass with zero tests run."
+              exit 1
+            }
+            Write-Host "ℹ️  No test project ran and no ./src projects - nothing to test (template-pack / in-dev shape)."
           }
 
           $ranFile = Join-Path $env:RUNNER_TEMP 'stage2-ran-test-assemblies.txt'
@@ -1706,6 +1731,17 @@ jobs:
             echo ""
           done
 
+          # Every skip above is per project (no TFM in this stage's allowlist, not a test
+          # project, opted out), and nothing else checks that a project ran: a tree where
+          # every project is skipped would run zero tests and leave this stage green.
+          if [ ! -s "$RUNNER_TEMP/stage3-ran-with-coverage.txt" ]; then
+            if find ./src -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -print -quit 2>/dev/null | grep -q .; then
+              echo "::error::No test project ran in this stage, but ./src contains projects - every project under ./tests was skipped. Refusing to pass with zero tests run."
+              exit 1
+            fi
+            echo "ℹ️  No test project ran and no ./src projects - nothing to test (template-pack / in-dev shape)."
+          fi
+
       - name: Restore CI tools (ReportGenerator)
         # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
         run: dotnet tool restore
@@ -2085,6 +2121,8 @@ jobs:
             echo "|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          # Test frameworks that ran (see the check after the loop).
+          ran_count=0
           for test_proj in "${test_projects[@]}"; do
             echo "=========================================="
             echo "Testing project: $test_proj"
@@ -2215,12 +2253,24 @@ jobs:
                 exit 1
               fi
               rm -f "$test_log"
+              ran_count=$((ran_count + 1))
               # Record the evaluated name for THIS TFM (it can differ per TFM); the
               # row check de-duplicates.
               printf '%s' "$asm_by_fw" | awk -v fw="$fw" '$1 == fw { print $2 }' >> "$ran_assemblies_file"
             done <<< "$frameworks"
             echo ""
           done
+
+          # Every skip above is per project (no TFM in this stage's allowlist, not a test
+          # project, opted out), and nothing else checks that a project ran: a tree where
+          # every project is skipped would run zero tests and leave this stage green.
+          if [ "$ran_count" -eq 0 ]; then
+            if find ./src -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -print -quit 2>/dev/null | grep -q .; then
+              echo "::error::No test project ran in this stage, but ./src contains projects - every project under ./tests was skipped. Refusing to pass with zero tests run."
+              exit 1
+            fi
+            echo "ℹ️  No test project ran and no ./src projects - nothing to test (template-pack / in-dev shape)."
+          fi
 
   test-windows-arm64:
     name: "Stage 5: Windows ARM64 Tests"
@@ -2427,6 +2477,8 @@ jobs:
             echo "|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          # Test frameworks that ran (see the check after the loop).
+          ran_count=0
           for test_proj in "${test_projects[@]}"; do
             echo "=========================================="
             echo "Testing project: $test_proj"
@@ -2557,12 +2609,24 @@ jobs:
                 exit 1
               fi
               rm -f "$test_log"
+              ran_count=$((ran_count + 1))
               # Record the evaluated name for THIS TFM (it can differ per TFM); the
               # row check de-duplicates.
               printf '%s' "$asm_by_fw" | awk -v fw="$fw" '$1 == fw { print $2 }' >> "$ran_assemblies_file"
             done <<< "$frameworks"
             echo ""
           done
+
+          # Every skip above is per project (no TFM in this stage's allowlist, not a test
+          # project, opted out), and nothing else checks that a project ran: a tree where
+          # every project is skipped would run zero tests and leave this stage green.
+          if [ "$ran_count" -eq 0 ]; then
+            if find ./src -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -print -quit 2>/dev/null | grep -q .; then
+              echo "::error::No test project ran in this stage, but ./src contains projects - every project under ./tests was skipped. Refusing to pass with zero tests run."
+              exit 1
+            fi
+            echo "ℹ️  No test project ran and no ./src projects - nothing to test (template-pack / in-dev shape)."
+          fi
 
   # ============================================================================
   # Security Scan (Runs in parallel, independently of .NET jobs)
