@@ -464,7 +464,7 @@ public abstract class TransformerBase<TSource, TDestination, TProgress>
     /// <param name="items">IAsyncEnumerable&lt;TSource&gt; - A list of 0 or more items to be transformed</param>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>
-    /// IAsyncEnumerable&lt;TDestination&gt; - The result may be an empty sequence if no data is available or if the transformation fails.
+    /// IAsyncEnumerable&lt;TDestination&gt; - The sequence is empty when no data is available; a failure surfaces as an exception during enumeration (see <c>ErrorPolicy</c> for per-item handling).
     /// </returns>
     protected abstract IAsyncEnumerable<TDestination> TransformWorkerAsync(IAsyncEnumerable<TSource> items, CancellationToken token);
 
