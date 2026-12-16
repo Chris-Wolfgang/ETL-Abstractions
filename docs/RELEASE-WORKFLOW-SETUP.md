@@ -125,6 +125,24 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 2. Check the job still has `permissions: id-token: write`.
 3. Re-run the job from the Actions tab (do not re-publish the release)
 
+### `Publish to NuGet` fails: "already on nuget.org with different contents"
+
+**Problem:** A release run pushed its packages and then failed in a later job, and the whole
+workflow was re-run (or the release re-published). Every `dotnet pack` writes new zip entry
+times, so the re-run's packages differ from the ones nuget.org already serves. A version can be
+pushed only once, so the step stops rather than attest and attach bytes that nuget.org does not
+serve. nuget.org's own `.signature.p7s` is left out of the comparison.
+
+**Solution:**
+1. Open the run that pushed the packages and use **Re-run failed jobs**. That reuses its
+   `nuget-packages` artifact, so the step finds the same contents on nuget.org, skips the push
+   and carries on to attest and attach the release assets.
+2. If that run's artifacts have expired, the published version cannot be attested again from
+   this workflow: release a new patch version instead.
+
+A `409 Conflict` from `dotnet nuget push` means the version was pushed moments ago and the
+nuget.org flat container does not show it yet. Wait a few minutes, then re-run the failed jobs.
+
 ### Tests Fail on Specific Framework
 
 **Problem:** Tests pass on some frameworks but fail on others (e.g., net462).
