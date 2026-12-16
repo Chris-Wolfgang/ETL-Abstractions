@@ -35,7 +35,7 @@ public interface ITransformWithProgressAndCancellationAsync<in TSource, out TDes
     /// <param name="progress">A provider for progress updates.</param>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>
-    /// IAsyncEnumerable&lt;TDestination&gt; - The result may be an empty sequence if no data is available or if the transformation fails.
+    /// IAsyncEnumerable&lt;TDestination&gt; - The sequence is empty when no data is available; a failure surfaces as an exception during enumeration.
     /// </returns>
     /// <remarks>
     /// The transformer should be able to handle cancellation requests gracefully.
