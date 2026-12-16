@@ -989,4 +989,59 @@ public abstract class LoaderBaseContractTests<TSut, TItem, TProgress>
 
         Assert.Equal(0, counter.Count);
     }
+
+
+
+    // ------------------------------------------------------------------
+    // SkipItemCount combined with MaximumItemCount (#1441)
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Verifies that <c>SkipItemCount</c> and <c>MaximumItemCount</c> compose: the skipped items do
+    /// not count toward the maximum, so skip 1 and maximum 2 loads the second and third items.
+    /// </summary>
+    [Fact]
+    public async Task LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+    {
+        var expected = CreateSourceItems();
+        Assert.True(expected.Count >= 3, "CreateSourceItems() must return at least 3 items.");
+
+        var sut = CreateConfiguredSut(maximumItemCount: 2, skipItemCount: 1);
+
+        await sut.LoadAsync(CreateInputItemsAsync()).ConfigureAwait(false);
+
+        Assert.Equal(2, sut.CurrentItemCount);
+        Assert.Equal(1, sut.CurrentSkippedItemCount);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>SkipItemCount</c> equal to the number of items skips every item.
+    /// </summary>
+    [Fact]
+    public async Task LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+    {
+        var expected = CreateSourceItems();
+        var sut = CreateConfiguredSut(skipItemCount: expected.Count);
+
+        await sut.LoadAsync(CreateInputItemsAsync()).ConfigureAwait(false);
+
+        Assert.Equal(0, sut.CurrentItemCount);
+        Assert.Equal(expected.Count, sut.CurrentSkippedItemCount);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>SkipItemCount</c> larger than the number of items skips every item and
+    /// counts only the items that existed.
+    /// </summary>
+    [Fact]
+    public async Task LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+    {
+        var expected = CreateSourceItems();
+        var sut = CreateConfiguredSut(skipItemCount: expected.Count + 5);
+
+        await sut.LoadAsync(CreateInputItemsAsync()).ConfigureAwait(false);
+
+        Assert.Equal(0, sut.CurrentItemCount);
+        Assert.Equal(expected.Count, sut.CurrentSkippedItemCount);
+    }
 }
