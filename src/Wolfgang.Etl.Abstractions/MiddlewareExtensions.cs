@@ -46,14 +46,14 @@ public static class MiddlewareExtensions
 
         return Iterate(source, middleware, token);
 
-
         static async IAsyncEnumerable<T> Iterate(
             IAsyncEnumerable<T> source,
             IItemMiddleware<T> middleware,
             [EnumeratorCancellation] CancellationToken token)
         {
             // Stryker disable once Boolean: equivalent — with no synchronization context in play, ConfigureAwait(false) and (true) are indistinguishable.
-            await foreach (var item in source.WithCancellation(token).ConfigureAwait(false))
+            var items = source.WithCancellation(token).ConfigureAwait(false);
+            await foreach (var item in items)
             {
                 // Stryker disable once Boolean: equivalent — with no synchronization context in play, ConfigureAwait(false) and (true) are indistinguishable.
                 var result = await middleware.OnItemAsync(item, token).ConfigureAwait(false);
@@ -117,8 +117,11 @@ public static class MiddlewareExtensions
             List<IItemMiddleware<T>> chain,
             [EnumeratorCancellation] CancellationToken token)
         {
+            // Its own statement so the comment covers only the ConfigureAwait literal, not the loop body (#1433).
             // Stryker disable once Boolean: equivalent — with no synchronization context in play, ConfigureAwait(false) and (true) are indistinguishable.
-            await foreach (var item in source.WithCancellation(token).ConfigureAwait(false))
+            var items = source.WithCancellation(token).ConfigureAwait(false);
+
+            await foreach (var item in items)
             {
                 var current = item;
                 var dropped = false;
