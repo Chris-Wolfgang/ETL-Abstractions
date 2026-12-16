@@ -17,7 +17,7 @@ these packages, so public API changes are deliberate and tracked.
 ## Layout
 
 - `src/` - the four packages. Each has `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`.
-- `tests/` - unit, contract, concurrency (Coyote), fuzz, doc-example, SourceLink and AOT-smoke projects.
+- `tests/` - unit, contract, concurrency (Coyote), fuzz, doc-example, SourceLink and native-AOT (`Tests.Aot`) projects.
 - `benchmarks/` - BenchmarkDotNet project.
 - `examples/` - runnable samples for net4.8 and net8.0.
 - `docs/` - guides and the ADRs in `docs/adr/`.
