@@ -205,7 +205,7 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             await foreach (var item in items)
             {
                 // You can either throw an exception if cancellation is requested 
-                // token.ThrowIfCancellationRequested();
+                // by calling token.ThrowIfCancellationRequested() at this point,
 
                 // or gracefully handle it.
                 if (token.IsCancellationRequested)
