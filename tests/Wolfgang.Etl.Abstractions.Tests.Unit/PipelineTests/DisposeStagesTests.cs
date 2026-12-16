@@ -65,12 +65,12 @@ public class DisposeStagesTests
 
         public async Task LoadAsync(IAsyncEnumerable<int> items)
         {
-            // Where() still pulls every item from the source, so a loader that does not fail
-            // drains it completely; with _throwOnLoad set, the first item fails the load.
-            // (Same behaviour as an if inside the loop; written this way for S3267.)
-            await foreach (var _ in items.Where(_ => _throwOnLoad))
+            // A loader that does not fail drains the source completely; with _throwOnLoad set,
+            // the first item fails the load. A throw expression instead of an if keeps S3267 quiet,
+            // and the loop body no longer always exits on its first pass (S1751).
+            await foreach (var item in items)
             {
-                throw new InvalidOperationException("load failed");
+                _ = _throwOnLoad ? throw new InvalidOperationException("load failed") : item;
             }
         }
 
