@@ -46,7 +46,7 @@ public abstract class LoadAsyncContractTests<TSut, TItem>
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateSourceItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);
@@ -90,7 +90,7 @@ public abstract class LoadAsyncContractTests<TSut, TItem>
     [Fact]
     public async Task LoadAsync_with_empty_sequence_completes_without_throwing_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
 
         var exception = await Record.ExceptionAsync
         (

@@ -48,7 +48,7 @@ public abstract class LoadWithCancellationAsyncContractTests<TSut, TItem>
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateSourceItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);

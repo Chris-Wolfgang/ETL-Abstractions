@@ -52,7 +52,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateExpectedItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);
@@ -255,7 +255,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     [Fact]
     public async Task TransformAsync_with_progress_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -332,7 +332,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     [Fact]
     public async Task TransformAsync_with_progress_and_token_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 

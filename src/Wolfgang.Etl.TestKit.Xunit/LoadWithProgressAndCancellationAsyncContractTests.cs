@@ -52,7 +52,7 @@ public abstract class LoadWithProgressAndCancellationAsyncContractTests<TSut, TI
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateSourceItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);
@@ -96,7 +96,7 @@ public abstract class LoadWithProgressAndCancellationAsyncContractTests<TSut, TI
     [Fact]
     public async Task LoadAsync_with_empty_sequence_completes_without_throwing_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
 
         var exception = await Record.ExceptionAsync
         (
@@ -265,7 +265,7 @@ public abstract class LoadWithProgressAndCancellationAsyncContractTests<TSut, TI
     [Fact]
     public async Task LoadAsync_with_progress_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -344,7 +344,7 @@ public abstract class LoadWithProgressAndCancellationAsyncContractTests<TSut, TI
     [Fact]
     public async Task LoadAsync_with_progress_and_token_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
