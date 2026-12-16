@@ -384,8 +384,21 @@ if (-not $SkipSecurity) {
         # fails, whatever its severity; a false positive is excluded as narrowly as it can be -
         # by rule id, by glob, or inline on the line - never by lowering the bar. These exclusions
         # MUST stay in step with pr.yaml, or a local run disagrees with CI.
-        $findings = @($results -split "`n" | Where-Object { $_ -match '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+' })
-        if ($findings.Count -gt 0) {
+        $findingPattern = '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+'
+        $findings = @($results -split "`n" | Where-Object { $_ -match $findingPattern })
+        # The only other line the text format writes is the guidance link after the
+        # findings. Any other non-blank line means the output format changed and the
+        # finding count can no longer be trusted (a changed line shape would count as
+        # zero findings), so it fails the gate too, as in pr.yaml.
+        $unrecognised = @($results -split "`n" | Where-Object {
+            $_.Trim() -and $_ -notmatch $findingPattern -and $_ -notmatch '^For guidance on reported issues visit '
+        })
+        if ($unrecognised.Count -gt 0) {
+            Write-Host $results
+            Write-Fail "devskim-results.txt has lines that are neither a finding nor the guidance link - the DevSkim output format changed, so findings cannot be counted"
+            $failed += "DevSkim"
+        }
+        elseif ($findings.Count -gt 0) {
             Write-Host $results
             Write-Fail "DevSkim reported $($findings.Count) finding(s) - every finding fails this gate"
             $failed += "DevSkim"
@@ -396,7 +409,11 @@ if (-not $SkipSecurity) {
         Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
     else {
-        Write-Pass "No security issues found"
+        # DevSkim writes the file even when it finds nothing (it is then empty), so a
+        # missing file means the scan did not write where this step reads - a failure,
+        # as in pr.yaml, not a clean scan.
+        Write-Fail "devskim-results.txt was not written - the DevSkim scan cannot be evaluated"
+        $failed += "DevSkim"
     }
 }
 
