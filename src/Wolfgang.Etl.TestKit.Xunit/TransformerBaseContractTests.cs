@@ -133,14 +133,6 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateExpectedItems();
 
-    /// <summary>
-    /// Returns the items fed to the transformer. Defaults to <see cref="CreateExpectedItems"/>, which
-    /// suits an identity transformer; override it for a transformer that changes its items (#1442).
-    /// Each source item must produce exactly one output item, in order, so that transforming this
-    /// list yields <see cref="CreateExpectedItems"/>.
-    /// </summary>
-    protected virtual IReadOnlyList<TItem> CreateSourceItems() => CreateExpectedItems();
-
     /// <summary>Returns the source items as an async enumerable for feeding into the transformer.</summary>
     private IAsyncEnumerable<TItem> CreateInputItemsAsync() =>
         CreateSourceItems().ToAsyncEnumerable();
@@ -1030,4 +1022,14 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
         Assert.Equal(0, counter.Count);
     }
+
+
+
+    /// <summary>
+    /// Returns the items fed to the transformer. Defaults to <see cref="CreateExpectedItems"/>, which
+    /// suits an identity transformer; override it for a transformer that changes its items (#1442).
+    /// Each source item must produce exactly one output item, in order, so that transforming this
+    /// list yields <see cref="CreateExpectedItems"/>.
+    /// </summary>
+    protected virtual IReadOnlyList<TItem> CreateSourceItems() => CreateExpectedItems();
 }

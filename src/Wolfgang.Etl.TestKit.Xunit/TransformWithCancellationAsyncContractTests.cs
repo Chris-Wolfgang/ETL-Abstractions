@@ -137,7 +137,7 @@ public abstract class TransformWithCancellationAsyncContractTests<TSut, TItem>
     public async Task TransformAsync_with_already_cancelled_token_throws_OperationCanceledException_Async()
     {
         var sut = CreateSut();
-        var expected = CreateExpectedItems();
+        var source = CreateSourceItems().ToAsyncEnumerable();
         using var cts = new CancellationTokenSource();
 #if NET8_0_OR_GREATER
         await cts.CancelAsync().ConfigureAwait(false);
@@ -148,7 +148,7 @@ public abstract class TransformWithCancellationAsyncContractTests<TSut, TItem>
         var received = new List<TItem>();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
-            await foreach (var item in sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), cts.Token).ConfigureAwait(false))
+            await foreach (var item in sut.TransformAsync(source, cts.Token).ConfigureAwait(false))
             {
                 received.Add(item);
             }
