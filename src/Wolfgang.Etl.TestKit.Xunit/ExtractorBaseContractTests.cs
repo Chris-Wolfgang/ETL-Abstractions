@@ -871,7 +871,7 @@ public abstract class ExtractorBaseContractTests<TSut, TItem, TProgress>
     public async Task ExtractAsync_does_not_over_read_past_MaximumItemCount_Async()
     {
         var counter = new PullCounter();
-        var sut = CreateSutOverSource(counter.CountSync(CreateExpectedItems()), maximumItemCount: 3);
+        var sut = CreateSutOverSource(counter.CountSync(ContractSources.AtLeast(CreateExpectedItems(), ContractSources.StopReadingSourceLength)), maximumItemCount: 3);
         if (sut is null)
         {
             return;
@@ -894,7 +894,7 @@ public abstract class ExtractorBaseContractTests<TSut, TItem, TProgress>
     {
         using var cts = new CancellationTokenSource();
         var counter = new PullCounter();
-        var sut = CreateSutOverSource(counter.CountSync(CreateExpectedItems()));
+        var sut = CreateSutOverSource(counter.CountSync(ContractSources.AtLeast(CreateExpectedItems(), ContractSources.StopReadingSourceLength)));
         if (sut is null)
         {
             return;
