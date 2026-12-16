@@ -408,15 +408,17 @@ public abstract class ExtractorBaseContractTests<TSut, TItem, TProgress>
         var timer = new ManualProgressTimerCore();
         var sut = CreateSut();
         sut.WithManualProgressTimer(timer);
-        TProgress? captured = default;
-        var progress = new SynchronousProgress<TProgress>(r => captured = r);
+        var callbacks = 0;
+        var progress = new SynchronousProgress<TProgress>(_ => callbacks++);
 
         var enumerator = sut.ExtractAsync(progress).GetAsyncEnumerator();
         await using var enumeratorDisposal = enumerator.ConfigureAwait(false);
         await enumerator.MoveNextAsync().ConfigureAwait(false);
+        var callbacksBeforeTick = callbacks;
         timer.Tick();
 
-        Assert.NotNull(captured);
+        // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
+        Assert.Equal(callbacksBeforeTick + 1, callbacks);
     }
 
 
@@ -559,15 +561,17 @@ public abstract class ExtractorBaseContractTests<TSut, TItem, TProgress>
         var timer = new ManualProgressTimerCore();
         var sut = CreateSut();
         sut.WithManualProgressTimer(timer);
-        TProgress? captured = default;
-        var progress = new SynchronousProgress<TProgress>(r => captured = r);
+        var callbacks = 0;
+        var progress = new SynchronousProgress<TProgress>(_ => callbacks++);
 
         var enumerator = sut.ExtractAsync(progress, CancellationToken.None).GetAsyncEnumerator();
         await using var enumeratorDisposal = enumerator.ConfigureAwait(false);
         await enumerator.MoveNextAsync().ConfigureAwait(false);
+        var callbacksBeforeTick = callbacks;
         timer.Tick();
 
-        Assert.NotNull(captured);
+        // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
+        Assert.Equal(callbacksBeforeTick + 1, callbacks);
     }
 
 
