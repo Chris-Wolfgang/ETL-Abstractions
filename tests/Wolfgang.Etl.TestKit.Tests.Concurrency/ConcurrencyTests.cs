@@ -184,7 +184,7 @@ public sealed class ConcurrencyTests
 
                 // TestExtractor completes every MoveNextAsync synchronously over an in-memory
                 // source. An explicit yield per item gives the scheduler a point inside the
-                // enumeration that does not depend on how the extractor completes (#1459);
+                // enumeration that does not depend on how the extractor completes (#1459). Afterwards
                 // RunSystematic checks that some schedule really lands mid-stream.
                 await Task.Yield();
             }
@@ -206,10 +206,9 @@ public sealed class ConcurrencyTests
     // fuzzing mode instead, which perturbs timing without needing the rewrite.
     private static void CountMidStream(int observed)
     {
-        if (observed > 0 && observed < ItemCount)
-        {
-            Interlocked.Increment(ref _midStreamOutcomes);
-        }
+        // Branch-free, so a run in which no schedule lands mid-stream still executes every line.
+        var midStream = observed > 0 && observed < ItemCount ? 1 : 0;
+        Interlocked.Add(ref _midStreamOutcomes, midStream);
     }
 
 
@@ -236,14 +235,11 @@ public sealed class ConcurrencyTests
 
         // Under the rewrite Coyote controls the schedule, so a scenario whose race can only
         // land before or after the enumeration explores nothing worth 500 iterations. The
-        // un-rewritten fuzzing run cannot promise a mid-stream schedule, so it is not held to it.
-        if (rewritten)
-        {
-            Assert.True
-            (
-                Volatile.Read(ref _midStreamOutcomes) > 0,
-                "No explored schedule ended mid-stream; the race never reached inside the enumeration."
-            );
-        }
+        // un-rewritten fuzzing run cannot promise a mid-stream schedule, so it passes the check.
+        Assert.True
+        (
+            !rewritten || Volatile.Read(ref _midStreamOutcomes) > 0,
+            "No explored schedule ended mid-stream; the race never reached inside the enumeration."
+        );
     }
 }
