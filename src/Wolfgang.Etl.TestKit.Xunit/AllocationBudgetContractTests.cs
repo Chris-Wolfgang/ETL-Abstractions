@@ -40,10 +40,8 @@ namespace Wolfgang.Etl.TestKit.Xunit;
 /// </para>
 /// <para>
 /// <b>Framework support.</b> <c>GC.GetTotalAllocatedBytes</c> exists on
-/// .NET Core 3.0+ and .NET 5.0+, so the package's <c>net5.0</c> and later builds measure. Its
-/// <c>net462</c>, <c>net481</c> and <c>netstandard2.0</c> builds cannot, and there the budget test
-/// passes without measuring. That includes a .NET Framework test project and a <c>netcoreapp3.1</c>
-/// test project, which resolves the <c>netstandard2.0</c> build (#1447).
+/// .NET Core 3.0+ and .NET 5.0+, so the package's <c>net5.0</c> and later builds measure. Its <c>net462</c>, <c>net481</c> and <c>netstandard2.0</c> builds cannot,
+/// and there the budget test passes without measuring. That includes a .NET Framework test project and a <c>netcoreapp3.1</c> test project, which resolves the <c>netstandard2.0</c> build (#1447).
 /// </para>
 /// </remarks>
 /// <example>
