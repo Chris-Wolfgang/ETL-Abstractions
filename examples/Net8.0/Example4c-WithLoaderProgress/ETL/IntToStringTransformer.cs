@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Wolfgang.Etl.Abstractions;
 
 namespace Example4c_WithLoaderProgress.ETL;
@@ -43,16 +44,27 @@ internal class IntToStringTransformer
 
 
 
-    public async IAsyncEnumerable<string> TransformAsync(IAsyncEnumerable<int> items, IProgress<EtlProgress> progress)
+    public IAsyncEnumerable<string> TransformAsync(IAsyncEnumerable<int> items, IProgress<EtlProgress> progress)
     {
+        // Checked here, not in the iterator: an iterator body does not run until the first
+        // MoveNextAsync, so a null argument would otherwise surface at the first await foreach.
         ArgumentNullException.ThrowIfNull(progress);
 
+        return TransformWithProgressAsync(items, progress);
+    }
+
+
+
+    private async IAsyncEnumerable<string> TransformWithProgressAsync(IAsyncEnumerable<int> items, IProgress<EtlProgress> progress)
+    {
         Console.WriteLine($"{ConsoleColors.Green}Transforming{ConsoleColors.Reset} integers to strings asynchronously...\n");
 
-        var count = 0;
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
         await using var timer = new Timer
         (
-            _ => progress.Report(new EtlProgress(Volatile.Read(ref count))),
+            _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
@@ -64,11 +76,11 @@ internal class IntToStringTransformer
             Console.WriteLine($"Transforming integer {item} to string.");
             await Task.Delay(50); // Simulate some delay for transformation
             yield return item.ToString();
-            count = Interlocked.Increment(ref count);
+            Interlocked.Increment(ref count.Value);
 
         }
 
-        progress.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
         Console.WriteLine($"{ConsoleColors.Green}Transformation{ConsoleColors.Reset} completed.\n");
     }
