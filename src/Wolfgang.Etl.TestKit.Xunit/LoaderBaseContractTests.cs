@@ -457,7 +457,7 @@ public abstract class LoaderBaseContractTests<TSut, TItem, TProgress>
 
     /// <summary>
     /// Verifies that <c>LoadAsync(items, IProgress&lt;TProgress&gt;)</c> invokes the progress
-    /// callback at least once during loading when using a standard <see cref="Progress{T}"/>.
+    /// callback at least once during loading when using a <see cref="SynchronousProgress{T}"/>.
     /// </summary>
     [Fact]
     public async Task LoadAsync_with_progress_invokes_callback_at_least_once_Async()
@@ -616,8 +616,8 @@ public abstract class LoaderBaseContractTests<TSut, TItem, TProgress>
 
     /// <summary>
     /// Verifies that <c>LoadAsync(items, IProgress&lt;TProgress&gt;, CancellationToken)</c>
-    /// invokes the progress callback at least once during loading when using a standard
-    /// <see cref="Progress{T}"/>.
+    /// invokes the progress callback at least once during loading when using a
+    /// <see cref="SynchronousProgress{T}"/>.
     /// </summary>
     [Fact]
     public async Task LoadAsync_with_progress_and_token_invokes_callback_at_least_once_Async()
