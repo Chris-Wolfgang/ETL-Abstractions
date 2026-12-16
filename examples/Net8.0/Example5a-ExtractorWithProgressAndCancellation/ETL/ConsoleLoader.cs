@@ -83,7 +83,7 @@ internal class ConsoleLoader : ILoadWithProgressAndCancellationAsync<string, Etl
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -91,13 +91,21 @@ internal class ConsoleLoader : ILoadWithProgressAndCancellationAsync<string, Etl
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-
-        await foreach (var item in items)
+        try
         {
-            Console.WriteLine($"Loading item: {item}\n");
-            await Task.Delay(50); // Simulate some delay for loading
-            Interlocked.Increment(ref count.Value);
+            await foreach (var item in items)
+            {
+                Console.WriteLine($"Loading item: {item}\n");
+                await Task.Delay(50); // Simulate some delay for loading
+                Interlocked.Increment(ref count.Value);
 
+            }
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it.
+            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
@@ -118,7 +126,7 @@ internal class ConsoleLoader : ILoadWithProgressAndCancellationAsync<string, Etl
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -126,15 +134,23 @@ internal class ConsoleLoader : ILoadWithProgressAndCancellationAsync<string, Etl
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-
-        await foreach (var item in items)
+        try
         {
-            token.ThrowIfCancellationRequested();
+            await foreach (var item in items)
+            {
+                token.ThrowIfCancellationRequested();
 
-            Console.WriteLine($"Loading item: {item}\n");
-            await Task.Delay(50, token); // Simulate some delay for loading
-            Interlocked.Increment(ref count.Value);
+                Console.WriteLine($"Loading item: {item}\n");
+                await Task.Delay(50, token); // Simulate some delay for loading
+                Interlocked.Increment(ref count.Value);
 
+            }
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it.
+            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count

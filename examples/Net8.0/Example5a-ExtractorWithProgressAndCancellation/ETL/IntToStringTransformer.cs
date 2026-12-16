@@ -118,7 +118,7 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -126,14 +126,22 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-
-        await foreach (var item in items)
+        try
         {
-            Console.WriteLine($"Transforming integer {item} to string.");
-            await Task.Delay(50); // Simulate some delay for transformation
-            yield return item.ToString();
-            Interlocked.Increment(ref count.Value);
+            await foreach (var item in items)
+            {
+                Console.WriteLine($"Transforming integer {item} to string.");
+                await Task.Delay(50); // Simulate some delay for transformation
+                yield return item.ToString();
+                Interlocked.Increment(ref count.Value);
 
+            }
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it.
+            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
@@ -155,7 +163,7 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -163,24 +171,32 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-
-        await foreach (var item in items)
+        try
         {
-            // You can either throw an exception if cancellation is requested 
-            // token.ThrowIfCancellationRequested();
-
-            // or gracefully handle it.
-            if (token.IsCancellationRequested)
+            await foreach (var item in items)
             {
-                Console.WriteLine($"{ConsoleColors.Red}Transformation cancelled{ConsoleColors.Reset}.");
-                yield break;
+                // You can either throw an exception if cancellation is requested 
+                // token.ThrowIfCancellationRequested();
+
+                // or gracefully handle it.
+                if (token.IsCancellationRequested)
+                {
+                    Console.WriteLine($"{ConsoleColors.Red}Transformation cancelled{ConsoleColors.Reset}.");
+                    yield break;
+                }
+
+                Console.WriteLine($"Transforming integer {item} to string.");
+                await Task.Delay(50, CancellationToken.None); // Simulate some delay for transformation
+                yield return item.ToString();
+                Interlocked.Increment(ref count.Value);
+
             }
-
-            Console.WriteLine($"Transforming integer {item} to string.");
-            await Task.Delay(50, CancellationToken.None); // Simulate some delay for transformation
-            yield return item.ToString();
-            Interlocked.Increment(ref count.Value);
-
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it.
+            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
