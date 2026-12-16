@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -23,7 +22,7 @@ public class CollectedItemsConcurrentReadTests
         var source = Enumerable.Range(0, ItemCount).ToList();
         var loader = new TestLoader<int>(collectItems: true);
 
-        var problems = await ReadWhileRunningAsync
+        var reads = await ReadWhileRunningAsync
         (
             () => loader.GetCollectedItems()!,
             async () =>
@@ -35,7 +34,11 @@ public class CollectedItemsConcurrentReadTests
             }
         );
 
-        Assert.Empty(problems);
+        Assert.All
+        (
+            reads,
+            r => Assert.Equal(r.Count, r.ConsistentPrefix)
+        );
     }
 
 
@@ -46,7 +49,7 @@ public class CollectedItemsConcurrentReadTests
         var source = Enumerable.Range(0, ItemCount).ToList();
         var loader = new SnapshotTestLoader<int>();
 
-        var problems = await ReadWhileRunningAsync
+        var reads = await ReadWhileRunningAsync
         (
             () => loader.LoadedItems,
             async () =>
@@ -58,49 +61,42 @@ public class CollectedItemsConcurrentReadTests
             }
         );
 
-        Assert.Empty(problems);
+        Assert.All
+        (
+            reads,
+            r => Assert.Equal(r.Count, r.ConsistentPrefix)
+        );
     }
 
 
 
-    private static async Task<List<string>> ReadWhileRunningAsync
+    private static async Task<List<(int Count, int ConsistentPrefix)>> ReadWhileRunningAsync
     (
         System.Func<IReadOnlyList<int>> read,
         System.Func<Task> run
     )
     {
-        var problems = new List<string>();
-        using var done = new CancellationTokenSource();
+        // The loads run on the thread pool while this method reads on its own thread. Every read is
+        // recorded (its length and how many leading elements hold their own index) and checked by the
+        // caller, so no line here runs only when the buffers misbehave.
+        var reads = new List<(int Count, int ConsistentPrefix)>();
+        var running = Task.Run(run);
 
-        var reader = Task.Run
-        (
-            () =>
+        do
+        {
+            var snapshot = read();
+            var consistent = 0;
+            while (consistent < snapshot.Count && snapshot[consistent] == consistent)
             {
-                while (!done.IsCancellationRequested)
-                {
-                    var snapshot = read();
-                    for (var i = 0; i < snapshot.Count; i++)
-                    {
-                        if (snapshot[i] != i)
-                        {
-                            problems.Add($"count={snapshot.Count}, snapshot[{i}]={snapshot[i]}");
-                            break;
-                        }
-                    }
-                }
+                consistent++;
             }
-        );
 
-        try
-        {
-            await run();
+            reads.Add((snapshot.Count, consistent));
         }
-        finally
-        {
-            done.Cancel();
-            await reader;
-        }
+        while (!running.IsCompleted);
 
-        return problems;
+        await running;
+
+        return reads;
     }
 }
