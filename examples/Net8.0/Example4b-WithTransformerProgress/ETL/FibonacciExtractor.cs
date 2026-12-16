@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Wolfgang.Etl.Abstractions;
 
 namespace Example4b_WithTransformerProgress.ETL;
@@ -46,16 +47,27 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
 
 
 
-    public async IAsyncEnumerable<int> ExtractAsync(IProgress<EtlProgress> progress)
+    public IAsyncEnumerable<int> ExtractAsync(IProgress<EtlProgress> progress)
     {
+        // Checked here, not in the iterator: an iterator body does not run until the first
+        // MoveNextAsync, so a null argument would otherwise surface at the first await foreach.
         ArgumentNullException.ThrowIfNull(progress);
 
+        return ExtractWithProgressAsync(progress);
+    }
+
+
+
+    private async IAsyncEnumerable<int> ExtractWithProgressAsync(IProgress<EtlProgress> progress)
+    {
         Console.WriteLine($"{ConsoleColors.Green}Extracting{ConsoleColors.Reset} Fibonacci numbers asynchronously...\n");
 
-        var count = 0;
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
         await using var timer = new Timer
         (
-            _ => progress.Report(new EtlProgress(Volatile.Read(ref count))),
+            _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
@@ -67,7 +79,7 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
         {
             Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
             yield return current;
-            count = Interlocked.Increment(ref count);
+            Interlocked.Increment(ref count.Value);
 
             var temp = current;
             current += previous;
@@ -75,7 +87,7 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
             await Task.Delay(100); // Simulate asynchronous operation
         }
 
-        progress.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
         Console.WriteLine($"{ConsoleColors.Green}Extraction{ConsoleColors.Reset} completed.\n");
     }
