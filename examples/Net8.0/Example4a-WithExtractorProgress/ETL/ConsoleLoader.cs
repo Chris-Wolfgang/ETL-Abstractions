@@ -44,6 +44,8 @@ internal class ConsoleLoader : ILoadWithProgressAsync<string, EtlProgress>
 
     public async Task LoadAsync(IAsyncEnumerable<string> items, IProgress<EtlProgress> progress)
     {
+        ArgumentNullException.ThrowIfNull(progress);
+
         Console.WriteLine($"{ConsoleColors.Green}Loading{ConsoleColors.Reset} data to console asynchronously...\n");
 
         var count = 0;
