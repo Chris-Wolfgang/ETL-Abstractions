@@ -348,24 +348,47 @@ public class TestLoaderTests
 
 
     [Fact]
-    public async Task Dispose_after_a_completed_run_unsubscribes_from_the_already_disposed_timer_without_error()
+    public async Task A_second_run_with_the_same_injected_timer_reports_to_the_second_runs_sink()
+    {
+        // #1444: the Elapsed handler is wired once, but it must report to the current run's sink,
+        // and the first run must not leave the caller's timer disposed.
+        using var timer = new ManualProgressTimer();
+        var firstReports = 0;
+        var secondReports = 0;
+        var loader = new TestLoaderWithTimer(collectItems: false, timer);
+
+        await loader.LoadAsync(new TestExtractor<int>(new List<int> { 1, 2 }).ExtractAsync(), new SynchronousProgress<Report>(_ => firstReports++));
+        await loader.LoadAsync(new TestExtractor<int>(new List<int> { 3, 4 }).ExtractAsync(), new SynchronousProgress<Report>(_ => secondReports++));
+        var firstBeforeTick = firstReports;
+        var secondBeforeTick = secondReports;
+
+        timer.Fire();
+
+        Assert.Equal(firstBeforeTick, firstReports);
+        Assert.Equal(secondBeforeTick + 1, secondReports);
+    }
+
+
+
+    [Fact]
+    public async Task Dispose_after_a_completed_run_unsubscribes_and_leaves_the_injected_timer_usable()
     {
         using var timer = new ManualProgressTimer();
         var progress = new SynchronousProgress<Report>(_ => { });
 
         var loader = new TestLoaderWithTimer(collectItems: false, timer);
 
-        // A completed load wires (and leaves wired) the Elapsed handler, and the base class
-        // disposes the timer it was handed when the run ends. Disposing the loader afterwards
-        // exercises the unsubscribe branch of Dispose(bool) against that already-disposed timer.
+        // A completed load wires (and leaves wired) the Elapsed handler. The base class disposes the
+        // timer it was handed when the run ends, but that is a non-owning wrapper (#1444), so the
+        // injected timer survives. Disposing the loader afterwards exercises the unsubscribe branch.
         await loader.LoadAsync(new TestExtractor<int>(new List<int> { 1, 2, 3 }).ExtractAsync(), progress);
 
         var exception = Record.Exception(() => loader.Dispose());
 
         Assert.Null(exception);
 
-        // The run, not the loader's Dispose, is what disposed the injected timer.
-        Assert.Throws<ObjectDisposedException>(() => timer.Fire());
+        // Neither the run nor the loader's Dispose disposed the caller-owned timer (#1444).
+        Assert.Null(Record.Exception(() => timer.Fire()));
     }
 
 

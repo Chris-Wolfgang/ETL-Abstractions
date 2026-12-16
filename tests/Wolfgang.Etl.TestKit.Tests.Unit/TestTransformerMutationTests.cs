@@ -21,18 +21,26 @@ public class TestTransformerMutationTests
     // ------------------------------------------------------------------
 
     [Fact]
-    public void CreateProgressTimer_with_injected_timer_returns_that_timer()
+    public void CreateProgressTimer_with_injected_timer_returns_a_non_owning_wrapper_over_it()
     {
         // `if (_progressTimer is null)`. With an injected (non-null) timer the original skips
-        // the base and returns the injected instance; the `is not null` mutant would delegate to the
-        // base and hand back a different, base-built timer.
+        // the base and wraps the injected instance (#1444); the `is not null` mutant would delegate
+        // to the base and hand back a base-built timer.
         using var timer = new ManualProgressTimer();
         var progress = new SynchronousProgress<Report>(_ => { });
         var sut = new ExposedTimerTransformer(timer);
 
         var result = sut.CallCreateProgressTimer(progress);
 
-        Assert.Same(timer, result);
+        // The wrapper forwards Elapsed to the injected timer; a base-built timer would not.
+        var forwarded = 0;
+        void Handler() => forwarded++;
+        result.Elapsed += Handler;
+        timer.Fire();
+        result.Elapsed -= Handler;
+        timer.Fire();
+
+        Assert.Equal(1, forwarded);
     }
 
 
