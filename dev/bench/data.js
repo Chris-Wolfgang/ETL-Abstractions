@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797432798815,
+  "lastUpdate": 1797464592884,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -7956,6 +7956,114 @@ window.BENCHMARK_DATA = {
             "value": 7206871.776041667,
             "unit": "ns",
             "range": "± 1400.906483446394"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d10850e94d310ddff8c0dad8400d6148e1145102",
+          "message": "test: add SkipItemCount + MaximumItemCount contract tests (#1509)\n\n* test: add SkipItemCount + MaximumItemCount contract tests\n\nNo contract test set SkipItemCount and MaximumItemCount together or used\na skip budget >= the item count, so a stage that counted skipped items\ntoward the maximum passed. Each base suite gains three tests.\n\nCloses #1441\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: move the #1441 contract tests to the end of each suite\n\nInserting them mid-file moved three lines that carry dismissed code-scanning\nfindings on main (S6966 x2, AccessToDisposedClosure), which re-opened them on\nthe PR ref as #2931-#2933. Appending at the end leaves every existing line where\nit was.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-16T18:40:21-05:00",
+          "tree_id": "e39820c70dc6e10e7a98eaf6eb491e77bff69507",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/d10850e94d310ddff8c0dad8400d6148e1145102"
+        },
+        "date": 1797464588890,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 107153.26298014323,
+            "unit": "ns",
+            "range": "± 133.99586904577885"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 129099.76326497395,
+            "unit": "ns",
+            "range": "± 422.34140721632286"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 10465016.619791666,
+            "unit": "ns",
+            "range": "± 8511.03869296445"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 12952561.078125,
+            "unit": "ns",
+            "range": "± 4806.189508391879"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 32369.44708251953,
+            "unit": "ns",
+            "range": "± 37.60518271338535"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 34760.82729085287,
+            "unit": "ns",
+            "range": "± 59.92263437839153"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 3220498.0110677085,
+            "unit": "ns",
+            "range": "± 12215.97167937571"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 3391508.8294270835,
+            "unit": "ns",
+            "range": "± 1910.878190679634"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 28436.201466878254,
+            "unit": "ns",
+            "range": "± 22.721431680866356"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 28138.64946492513,
+            "unit": "ns",
+            "range": "± 52.51384897937065"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 72204.07938639323,
+            "unit": "ns",
+            "range": "± 81.15658761692855"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2805491.9609375,
+            "unit": "ns",
+            "range": "± 699.2357694441422"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2768169.9934895835,
+            "unit": "ns",
+            "range": "± 1173.7853665278878"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 7148299.328125,
+            "unit": "ns",
+            "range": "± 4572.462286838787"
           }
         ]
       }
