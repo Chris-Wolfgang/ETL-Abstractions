@@ -13,7 +13,7 @@ using Xunit;
 namespace Wolfgang.Etl.TestKit.Tests.DocExamples;
 
 /// <summary>
-/// Compiles every <c>&lt;example&gt;&lt;code&gt;</c> block found in the two shipped
+/// Compiles every <c>&lt;code&gt;</c> block (in an <c>&lt;example&gt;</c> or not) found in the two shipped
 /// projects' XML documentation against the current public API, so a snippet that
 /// outlives the API it demonstrates (a renamed or removed member) fails the build.
 /// </summary>
@@ -312,9 +312,7 @@ public sealed class DocExampleCompilationTests
         {
             var codeElements = doc.DescendantNodes()
                 .OfType<XmlElementSyntax>()
-                .Where(e => string.Equals(e.StartTag.Name.LocalName.Text, "example", StringComparison.Ordinal))
-                .SelectMany(e => e.DescendantNodes().OfType<XmlElementSyntax>())
-                .Where(e => string.Equals(e.StartTag.Name.LocalName.Text, "code", StringComparison.Ordinal));
+                .Where(e => string.Equals(e.StartTag.Name.LocalName.Text, "code", StringComparison.Ordinal)); // in an <example> or not (#1454)
 
             foreach (var code in codeElements)
             {
