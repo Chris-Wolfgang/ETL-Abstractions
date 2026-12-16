@@ -1214,7 +1214,10 @@ jobs:
               }
               $testOutput = Get-Content $testLog -Raw
               Remove-Item $testLog -Force -ErrorAction SilentlyContinue
-              if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              # Get-Content -Raw returns $null for an empty log, and both -match and -notmatch
+              # on $null are false: check for empty output first, or a run that printed
+              # nothing would pass.
+              if ([string]::IsNullOrWhiteSpace($testOutput) -or $testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
                 Write-Host "::error file=$($testProj.FullName)::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
                 exit 1
               }
