@@ -30,7 +30,7 @@ namespace Wolfgang.Etl.TestKit;
 /// output, which is what a test double needs, but it holds the whole stream in memory and delays the
 /// first item until the worker finishes. A production retry over a large or unbounded source should
 /// instead stream items and make the downstream idempotent (or retry from a checkpoint).
-/// </para>
+/// </para><para>Because of the buffering, the per-run counters (<c>CurrentItemCount</c> and the progress report) run ahead of delivery: they already include every buffered item when the first one is yielded. A cancellation is observed before each buffered item is yielded.</para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -214,7 +214,6 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
         {
             var buffer  = new List<T>();
             ExceptionDispatchInfo? failure = null;
-
             var enumerator = workerFactory(token).GetAsyncEnumerator(token);
             try
             {
@@ -258,6 +257,7 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
             {
                 foreach (var item in buffer)
                 {
+                    token.ThrowIfCancellationRequested();   // the only place a mid-replay cancel is seen (#1446)
                     yield return item;
                 }
 
