@@ -847,6 +847,64 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
 
     // ------------------------------------------------------------------
+    // SkipItemCount combined with MaximumItemCount (#1441)
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Verifies that <c>SkipItemCount</c> and <c>MaximumItemCount</c> compose: the skipped items do
+    /// not count toward the maximum, so skip 1 and maximum 2 yields the second and third items.
+    /// </summary>
+    [Fact]
+    public async Task TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+    {
+        var expected = CreateExpectedItems();
+        Assert.True(expected.Count >= 3, "CreateExpectedItems() must return at least 3 items.");
+
+        var sut = CreateConfiguredSut(maximumItemCount: 2, skipItemCount: 1);
+
+        var actual = await sut.TransformAsync(CreateInputItemsAsync()).ToListAsync().ConfigureAwait(false);
+
+        Assert.Equal(new[] { expected[1], expected[2] }, actual);
+        Assert.Equal(2, sut.CurrentItemCount);
+        Assert.Equal(1, sut.CurrentSkippedItemCount);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>SkipItemCount</c> equal to the number of items skips every item.
+    /// </summary>
+    [Fact]
+    public async Task TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+    {
+        var expected = CreateExpectedItems();
+        var sut = CreateConfiguredSut(skipItemCount: expected.Count);
+
+        var actual = await sut.TransformAsync(CreateInputItemsAsync()).ToListAsync().ConfigureAwait(false);
+
+        Assert.Empty(actual);
+        Assert.Equal(0, sut.CurrentItemCount);
+        Assert.Equal(expected.Count, sut.CurrentSkippedItemCount);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>SkipItemCount</c> larger than the number of items skips every item and
+    /// counts only the items that existed.
+    /// </summary>
+    [Fact]
+    public async Task TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+    {
+        var expected = CreateExpectedItems();
+        var sut = CreateConfiguredSut(skipItemCount: expected.Count + 5);
+
+        var actual = await sut.TransformAsync(CreateInputItemsAsync()).ToListAsync().ConfigureAwait(false);
+
+        Assert.Empty(actual);
+        Assert.Equal(0, sut.CurrentItemCount);
+        Assert.Equal(expected.Count, sut.CurrentSkippedItemCount);
+    }
+
+
+
+    // ------------------------------------------------------------------
     // SkipItemCount
     // ------------------------------------------------------------------
 
