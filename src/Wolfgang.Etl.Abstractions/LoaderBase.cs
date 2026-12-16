@@ -429,7 +429,7 @@ public abstract class LoaderBase<TDestination, TProgress>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     /// <remarks>
-    /// Items may be an empty sequence if no data is available or if the loading fails.
+    /// Items may be an empty sequence when no data is available. A failure surfaces as an exception from the returned task (see <c>ErrorPolicy</c> for per-item handling).
     /// </remarks>
     protected abstract Task LoadWorkerAsync(IAsyncEnumerable<TDestination> items, CancellationToken token);
 
