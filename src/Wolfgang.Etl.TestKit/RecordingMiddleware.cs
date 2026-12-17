@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,7 +33,7 @@ namespace Wolfgang.Etl.TestKit;
 /// </example>
 public sealed class RecordingMiddleware<T> : IItemMiddleware<T>
 {
-    private readonly List<T> _observed = new List<T>();
+    private readonly ConcurrentQueue<T> _observed = new ConcurrentQueue<T>();
     private readonly Func<T, MiddlewareResult<T>>? _policy;
 
 
@@ -73,7 +74,7 @@ public sealed class RecordingMiddleware<T> : IItemMiddleware<T>
     {
         token.ThrowIfCancellationRequested();
 
-        _observed.Add(item);
+        _observed.Enqueue(item);
 
         var result = _policy is null
             ? MiddlewareResult.Continue(item)
