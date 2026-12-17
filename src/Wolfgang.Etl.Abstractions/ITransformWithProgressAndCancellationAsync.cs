@@ -32,7 +32,7 @@ public interface ITransformWithProgressAndCancellationAsync<in TSource, out TDes
     /// Asynchronously transforms data of type <typeparamref name="TSource"/> to <typeparamref name="TDestination"/>.
     /// </summary>
     /// <param name="items">An asynchronous sequence of TSource items to be transformed.</param>
-    /// <param name="progress">A provider for progress updates.</param>
+    /// <param name="progress">A provider for progress updates. A run that completes reports to it at least once, even over an empty source, because the run ends with a final report.</param>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>
     /// IAsyncEnumerable&lt;TDestination&gt; - The sequence is empty when no data is available; a failure surfaces as an exception during enumeration.
@@ -41,7 +41,7 @@ public interface ITransformWithProgressAndCancellationAsync<in TSource, out TDes
     /// The transformer should be able to handle cancellation requests gracefully.
     /// If the caller doesn't plan on cancelling the transformation, they can pass CancellationToken.None.
     /// </remarks>
-    /// <exception cref="ArgumentNullException">The value of items or progress is null</exception>
+    /// <exception cref="ArgumentNullException">The value of items or progress is null. Thrown when the method is called, before the sequence is enumerated.</exception>
     IAsyncEnumerable<TDestination> TransformAsync
     (
         IAsyncEnumerable<TSource> items,
