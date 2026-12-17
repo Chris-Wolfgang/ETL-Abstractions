@@ -16,7 +16,7 @@
     <!-- PublicApiAnalyzers: an untracked public-API addition (RS0016), removal (RS0017) or duplicate
          entry (RS0025) fails the build, as it does in the other three packages (#734). -->
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0025</WarningsAsErrors>
-    <!-- The 10.0.10 logging packages drop net5.0/net7.0 from their tested TFM list; they resolve the
+    <!-- The Microsoft.Extensions.Logging packages drop net5.0/net7.0 from their tested TFM list; they resolve the
          netstandard2.0 asset there and work. Silence the NETSDK TFM-support warnings on those TFMs. -->
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <PackageTags>ETL;Extract-Transform-Load;error-handling;dead-letter</PackageTags>
