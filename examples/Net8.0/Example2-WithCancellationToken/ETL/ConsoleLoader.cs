@@ -27,7 +27,7 @@ internal class ConsoleLoader : ILoadWithCancellationAsync<string>
         await foreach (var item in items.WithCancellation(token))
         {
             // Throw exception if cancellation is requested
-            // See Example3-ExtractorWithGracefulCancellation for a more graceful cancellation approach
+            // See Example3-WithGracefulCancellation for a more graceful cancellation approach
             token.ThrowIfCancellationRequested();
 
             Console.WriteLine($"Loading item: {item}\n");

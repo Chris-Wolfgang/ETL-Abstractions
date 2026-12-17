@@ -120,18 +120,26 @@ public abstract class AllocationBudgetContractTests<TSut>
     /// <c>GC.GetTotalAllocatedBytes</c>.
     /// </summary>
     [Fact]
-    public Task Hot_path_stays_within_the_allocation_budget_Async()
-    {
 #if NET5_0_OR_GREATER
-        return RunBudgetAsync();
-#else
-        // GC.GetTotalAllocatedBytes is not in net462 / net481 / netstandard2.0; pass without measuring.
-        return Task.CompletedTask;
-#endif
+    public async Task Hot_path_stays_within_the_allocation_budget_Async()
+    {
+        var best = await MeasureBestBytesPerItemAsync().ConfigureAwait(false);
+
+        Assert.True
+        (
+            best <= MaxBytesPerItem,
+            $"Marginal allocation {best:F3} B/item exceeds the {MaxBytesPerItem} B/item budget — the hot path allocates per item."
+        );
     }
+#else
+    // GC.GetTotalAllocatedBytes is not in net462 / net481 / netstandard2.0; pass without measuring.
+    public Task Hot_path_stays_within_the_allocation_budget_Async() => Task.CompletedTask;
+#endif
 
 #if NET5_0_OR_GREATER
-    private async Task RunBudgetAsync()
+    // The lowest marginal allocation per item across Attempts measurements, which sheds
+    // transient background-allocation noise.
+    private async Task<double> MeasureBestBytesPerItemAsync()
     {
         // Warm up so JIT / first-run allocations do not land in the measurement window.
         _ = await MeasureAsync(BaseItemCount).ConfigureAwait(false);
@@ -148,11 +156,7 @@ public abstract class AllocationBudgetContractTests<TSut>
             best = Math.Min(best, perItem);
         }
 
-        Assert.True
-        (
-            best <= MaxBytesPerItem,
-            $"Marginal allocation {best:F3} B/item exceeds the {MaxBytesPerItem} B/item budget — the hot path allocates per item."
-        );
+        return best;
     }
 
     // Creates a fresh SUT (its construction cost is excluded from the reading), settles the GC,
