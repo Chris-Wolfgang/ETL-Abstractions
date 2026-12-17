@@ -423,7 +423,7 @@ public abstract class ExtractorBaseContractTests<TSut, TItem, TProgress>
 
     /// <summary>
     /// Verifies that <c>ExtractAsync(IProgress&lt;TProgress&gt;)</c> invokes the progress
-    /// callback at least once during extraction when using a standard <see cref="Progress{T}"/>.
+    /// callback at least once during extraction when using a <see cref="SynchronousProgress{T}"/>.
     /// </summary>
     [Fact]
     public async Task ExtractAsync_with_progress_invokes_callback_at_least_once_Async()
@@ -574,8 +574,8 @@ public abstract class ExtractorBaseContractTests<TSut, TItem, TProgress>
 
     /// <summary>
     /// Verifies that <c>ExtractAsync(IProgress&lt;TProgress&gt;, CancellationToken)</c>
-    /// invokes the progress callback at least once during extraction when using a standard
-    /// <see cref="Progress{T}"/>.
+    /// invokes the progress callback at least once during extraction when using a
+    /// <see cref="SynchronousProgress{T}"/>.
     /// </summary>
     [Fact]
     public async Task ExtractAsync_with_progress_and_token_invokes_callback_at_least_once_Async()

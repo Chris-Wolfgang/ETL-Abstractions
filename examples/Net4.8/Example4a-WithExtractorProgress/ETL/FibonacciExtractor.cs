@@ -72,7 +72,7 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -80,18 +80,32 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        var current = 1;
-        var previous = 0;
-        for (var x = 0; x < 10; ++x)
+        try
         {
-            Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
-            yield return current;
-            Interlocked.Increment(ref count.Value);
+            var current = 1;
+            var previous = 0;
+            for (var x = 0; x < 10; ++x)
+            {
+                Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
+                yield return current;
+                Interlocked.Increment(ref count.Value);
 
-            var temp = current;
-            current += previous;
-            previous = temp;
-            await Task.Delay(100); // Simulate asynchronous operation
+                var temp = current;
+                current += previous;
+                previous = temp;
+                await Task.Delay(100); // Simulate asynchronous operation
+            }
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it. Dispose() alone does not wait for callbacks.
+            timer.Change(Timeout.Infinite, Timeout.Infinite);
+            using (var done = new ManualResetEvent(initialState: false))
+            {
+                timer.Dispose(done);
+                done.WaitOne();
+            }
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
