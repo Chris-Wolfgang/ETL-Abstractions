@@ -214,6 +214,7 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
         {
             var buffer  = new List<T>();
             ExceptionDispatchInfo? failure = null;
+
             var enumerator = workerFactory(token).GetAsyncEnumerator(token);
             try
             {
