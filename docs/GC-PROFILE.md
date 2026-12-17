@@ -51,26 +51,34 @@ catch.
 
 ## Reading a report
 
-The counter CSV has columns like:
+The workload targets net10.0, so `dotnet-counters` 10.x reads the `System.Runtime`
+Meter, not the legacy EventCounters. The counter CSV has these columns (from the
+`gc-profile-reports` artifact of run 49080310650, 2026-12-13):
 
 ```
-Timestamp,Metadata,Provider,Name,Value
-2026-07-19T07:00:15Z,,System.Runtime,gc-heap-size,1.1
-2026-07-19T07:00:15Z,,System.Runtime,gen-0-gc-count,2.0
+Timestamp,Provider,Counter Name,Counter Type,Mean/Increment
+12/13/2026 07:10:11,System.Runtime,dotnet.gc.last_collection.heap.size (By)[gc.heap.generation=gen2],Metric,0
 ...
 ```
 
+The timestamp is `MM/dd/yyyy HH:mm:ss` (UTC on the runner). The counter name carries
+the unit and any tag in the same field, for example
+`dotnet.gc.collections ({collection} / 5 sec)[gc.heap.generation=gen2]`, so one
+metric gets one row per generation. Match on the name prefix, not the whole field.
+
 Metrics worth watching:
 
-- **`gc-heap-size`** — total heap MB. Should stabilise, not grow linearly. Linear
-  growth = leak.
-- **`gen-2-gc-count` / `loh-size`** — high gen2 or LOH growth = large-object
-  pinning or long-lived allocations. For a streaming ETL library we expect
-  near-zero gen2.
-- **`threadpool-queue-length`** — should stay near zero. A rising queue = the
-  workload is blocking a thread-pool thread somewhere.
-- **`allocation-rate`** — MB/sec allocated. Cross-reference the workload log's
-  per-cycle line for allocations-per-record instead.
+- **`dotnet.gc.last_collection.heap.size`** — heap bytes per generation after the
+  last collection. Should stabilise, not grow linearly. Linear growth = leak.
+- **`dotnet.gc.collections` with `gc.heap.generation=gen2`, and
+  `dotnet.gc.last_collection.heap.size` with `gc.heap.generation=loh`** — high gen2
+  or LOH growth = large-object pinning or long-lived allocations. For a streaming
+  ETL library we expect near-zero gen2.
+- **`dotnet.thread_pool.queue.length`** — should stay near zero. A rising queue =
+  the workload is blocking a thread-pool thread somewhere.
+- **`dotnet.gc.heap.total_allocated`** — bytes allocated per refresh interval
+  (5 s). Cross-reference the workload log's per-cycle line for
+  allocations-per-record instead.
 
 ## Ratchet policy
 

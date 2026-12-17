@@ -11,8 +11,8 @@ namespace Wolfgang.Etl.TestKit.Tests.Unit;
 /// Verifies that the doubles surface the base class's timing instrumentation (Abstractions
 /// 0.14.0) in the <see cref="Report"/> they build — <see cref="Report.StartedAt"/> and
 /// <see cref="Report.Elapsed"/>, which in turn drive <see cref="Report.ItemsPerSecond"/>. The
-/// <c>CreateProgressReport</c> override is byte-identical across all six doubles, so
-/// <see cref="TestExtractor{T}"/> stands in as the representative.
+/// timing fields are built the same way by every double, so <see cref="TestExtractor{T}"/> stands in for them;
+/// only the four extractors also pass a total for a collection source, which the theory below checks for each.
 /// </summary>
 public class DoubleReportTimingTests
 {
@@ -77,6 +77,28 @@ public class DoubleReportTimingTests
         Assert.Null(report.TotalItemCount);
     }
 
+    public static TheoryData<string> Extractors => new() { "TestExtractor", "DelayingExtractor", "FaultyExtractor", "RetryingExtractor" };
+
+    [Theory]
+    [MemberData(nameof(Extractors))]
+    public async Task Every_extractor_reports_TotalItemCount_for_a_collection_source(string kind)
+    {
+        var items = new List<int> { 1, 2, 3, 4, 5 };
+        ExtractorBase<int, Report> sut = kind switch
+        {
+            "TestExtractor" => new TestExtractor<int>(items),
+            "DelayingExtractor" => new DelayingExtractor<int>(items, TimeSpan.Zero),
+            "FaultyExtractor" => new FaultyExtractor<int>(items),
+            _ => new RetryingExtractor<int>(items, failFirstAttempts: 0, maxAttempts: 1),
+        };
+        Report? last = null;
+
+        await sut.ExtractAsync(new SyncProgress(r => last = r)).ToListAsync();
+
+        Assert.NotNull(last);
+        Assert.Equal(5, last!.TotalItemCount);
+    }
+
     // The start of the run is captured when the first item is processed, so advancing the fake
     // clock after that item gives the run an exact, known elapsed time.
     private static async Task DrainAdvancingAfterFirstItem(TestExtractor<int> sut, ManualTimeSource clock, TimeSpan elapsed)
@@ -88,6 +110,17 @@ public class DoubleReportTimingTests
         while (await enumerator.MoveNextAsync())
         {
         }
+    }
+
+
+
+    private sealed class SyncProgress : IProgress<Report>
+    {
+        private readonly Action<Report> _onReport;
+
+        public SyncProgress(Action<Report> onReport) => _onReport = onReport;
+
+        public void Report(Report value) => _onReport(value);
     }
 
 
