@@ -112,7 +112,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
         );
 
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateExpectedItems().Count;
     private const int DefaultMaximumItemCount = int.MaxValue;
     private const int DefaultSkipItemCount = 0;
     private const int DefaultReportingInterval = 1_000;
@@ -500,7 +500,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     [Fact]
     public async Task TransformAsync_with_progress_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -668,7 +668,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     [Fact]
     public async Task TransformAsync_with_progress_and_token_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
