@@ -73,7 +73,9 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        try
+        // Leaving the block disposes the timer with DisposeAsync, which waits for any in-flight
+        // callback, so no periodic report can arrive after the final report below.
+        await using (timer)
         {
             var current = 1;
             var previous = 0;
@@ -88,12 +90,6 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
                 previous = temp;
                 await Task.Delay(100); // Simulate asynchronous operation
             }
-        }
-        finally
-        {
-            // Stop the timer and wait for any in-flight callback before the final report, so no
-            // periodic report can arrive after it.
-            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
