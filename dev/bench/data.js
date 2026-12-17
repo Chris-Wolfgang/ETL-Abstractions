@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797476530470,
+  "lastUpdate": 1797479801510,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -8172,6 +8172,114 @@ window.BENCHMARK_DATA = {
             "value": 6871445.71875,
             "unit": "ns",
             "range": "± 36854.321885902864"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "978862bb28f209ec4bdcb700cc95e1044cc6da4b",
+          "message": "refactor: state RetryingExtractor's attempt limit in the retry loop condition (#1581)\n\nfor (var attempt = 1; ; attempt++) only ended through yield break or\nfailure.Throw(), which InspectCode reports as S1994 (the stop condition\ntests nothing). The loop now runs while attempt <= _maxAttempts, and the\nlast attempt rethrows on attempt == _maxAttempts. The constructor already\nrejects maxAttempts < 1, so behaviour is unchanged.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-16T22:43:29-05:00",
+          "tree_id": "5c4775ba7d3553b1e09958da46b7464bddaaab2d",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/978862bb28f209ec4bdcb700cc95e1044cc6da4b"
+        },
+        "date": 1797479797110,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 110902.66807047527,
+            "unit": "ns",
+            "range": "± 28.659580526314127"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 145820.0607096354,
+            "unit": "ns",
+            "range": "± 1674.8247350345268"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 11153895.276041666,
+            "unit": "ns",
+            "range": "± 67398.71545745168"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 13361654.041666666,
+            "unit": "ns",
+            "range": "± 41832.71993912139"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 30975.127990722656,
+            "unit": "ns",
+            "range": "± 253.75807218529394"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 32896.917154947914,
+            "unit": "ns",
+            "range": "± 410.70162865635876"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 3160234.0807291665,
+            "unit": "ns",
+            "range": "± 16403.911723642985"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 3184594.0716145835,
+            "unit": "ns",
+            "range": "± 14886.9763826605"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 29817.877731323242,
+            "unit": "ns",
+            "range": "± 220.87295712489274"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 30149.239817301434,
+            "unit": "ns",
+            "range": "± 104.3719538116116"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 68267.56368001302,
+            "unit": "ns",
+            "range": "± 1620.4180351770842"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2921806.4739583335,
+            "unit": "ns",
+            "range": "± 17516.896043002125"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2948605.365234375,
+            "unit": "ns",
+            "range": "± 11578.87904041581"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 6669618.942708333,
+            "unit": "ns",
+            "range": "± 21370.014313113974"
           }
         ]
       }
