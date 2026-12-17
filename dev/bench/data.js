@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797542239512,
+  "lastUpdate": 1797544722146,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -8604,6 +8604,114 @@ window.BENCHMARK_DATA = {
             "value": 7153742.1796875,
             "unit": "ns",
             "range": "± 19119.34668657631"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7b23d97aaf2ddd384ea8861c3565c85ee8ee218a",
+          "message": "test: let the transformer contract suites take source items distinct from the expected output (#1510)\n\n* test: let the transformer contract suites take source items distinct from the expected output\n\nThe transformer contract suites fed CreateExpectedItems() in as the input\nand asserted the output equals it, so only identity transformers could\npass. Each suite now has a virtual CreateSourceItems() (default:\nCreateExpectedItems()) that is fed in instead. IdempotentTransformer\nstays identity by definition.\n\nCloses #1442\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(xunit): drop the unused expected locals and keep cts.Cancel() in place\n\n- The already-cancelled-token tests in TransformWithCancellationAsync and\n  TransformWithProgressAndCancellationAsync no longer used 'expected' once\n  the source came from CreateSourceItems() (InspectCode UnusedVariable #2938,\n  #2939; Sonar S1481 #2935, #2936). The local now holds the source sequence.\n- CreateSourceItems() moves to the end of TransformerBaseContractTests, so the\n  cts.Cancel() line returns to 994, where main's S6966 finding is dismissed\n  (re-minted as #2937 at 1002).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T16:56:06-05:00",
+          "tree_id": "98e7872cfb382497a28376a4cb2ae2ca5f4e5c96",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/7b23d97aaf2ddd384ea8861c3565c85ee8ee218a"
+        },
+        "date": 1797544718195,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 95799.80458577473,
+            "unit": "ns",
+            "range": "± 505.7947410018133"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 111788.19765218098,
+            "unit": "ns",
+            "range": "± 572.9251249529531"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 8908270.526041666,
+            "unit": "ns",
+            "range": "± 34679.19776397747"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 13078008.15625,
+            "unit": "ns",
+            "range": "± 103925.69819857962"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 28341.55180867513,
+            "unit": "ns",
+            "range": "± 192.32093825868859"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 29651.07401529948,
+            "unit": "ns",
+            "range": "± 263.6713354398546"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 2707166.4641927085,
+            "unit": "ns",
+            "range": "± 19270.57790809626"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 2925169.6614583335,
+            "unit": "ns",
+            "range": "± 58817.79618876334"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 21673.0180460612,
+            "unit": "ns",
+            "range": "± 104.11614221393555"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 21409.602834065754,
+            "unit": "ns",
+            "range": "± 435.43456584567343"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 61511.84033203125,
+            "unit": "ns",
+            "range": "± 496.4002963511609"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2103397.3170572915,
+            "unit": "ns",
+            "range": "± 21575.353521937788"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2127064.7604166665,
+            "unit": "ns",
+            "range": "± 42269.379267008764"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 6105614.463541667,
+            "unit": "ns",
+            "range": "± 11596.691463023844"
           }
         ]
       }
