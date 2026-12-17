@@ -47,7 +47,7 @@ public abstract class TransformAsyncContractTests<TSut, TItem>
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateExpectedItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);
@@ -58,6 +58,14 @@ public abstract class TransformAsyncContractTests<TSut, TItem>
     /// <see cref="CreateSut(int)"/>. Must return at least 5 items.
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateExpectedItems();
+
+    /// <summary>
+    /// Returns the items fed to the transformer. Defaults to <see cref="CreateExpectedItems"/>, which
+    /// suits an identity transformer; override it for a transformer that changes its items (#1442).
+    /// Each source item must produce exactly one output item, in order, so that transforming this
+    /// list yields <see cref="CreateExpectedItems"/>.
+    /// </summary>
+    protected virtual IReadOnlyList<TItem> CreateSourceItems() => CreateExpectedItems();
 
 
 
@@ -89,7 +97,7 @@ public abstract class TransformAsyncContractTests<TSut, TItem>
         var sut = CreateSut();
         var expected = CreateExpectedItems();
 
-        var actual = await sut.TransformAsync(expected.ToAsyncEnumerable()).ToListAsync().ConfigureAwait(false);
+        var actual = await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable()).ToListAsync().ConfigureAwait(false);
 
         Assert.Equal(expected, actual);
     }

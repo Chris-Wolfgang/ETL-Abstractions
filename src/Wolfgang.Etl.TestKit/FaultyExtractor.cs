@@ -347,7 +347,7 @@ public class FaultyExtractor<T> : ExtractorBase<T, Report>
     private bool HandleInjectedFault(int index, Exception exception)
     {
         if (HasErrorPolicy
-            && HandleItemError(new ItemErrorContext(index + 1, exception)) == ItemErrorAction.Skip)
+            && HandleItemError(new ItemErrorContext((long)SkipItemCount + index + 1, exception)) == ItemErrorAction.Skip)
         {
             return true;
         }

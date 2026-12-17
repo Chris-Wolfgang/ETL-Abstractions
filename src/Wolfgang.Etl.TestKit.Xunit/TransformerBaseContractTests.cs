@@ -112,7 +112,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
         );
 
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateExpectedItems().Count;
     private const int DefaultMaximumItemCount = int.MaxValue;
     private const int DefaultSkipItemCount = 0;
     private const int DefaultReportingInterval = 1_000;
@@ -133,9 +133,9 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateExpectedItems();
 
-    /// <summary>Returns the expected items as an async enumerable for feeding into the transformer.</summary>
+    /// <summary>Returns the source items as an async enumerable for feeding into the transformer.</summary>
     private IAsyncEnumerable<TItem> CreateInputItemsAsync() =>
-        CreateExpectedItems().ToAsyncEnumerable();
+        CreateSourceItems().ToAsyncEnumerable();
 
 
 
@@ -476,8 +476,8 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
     /// <summary>
     /// Verifies that <c>TransformAsync(items, IProgress&lt;TProgress&gt;)</c> invokes the
-    /// progress callback at least once during transformation when using a standard
-    /// <see cref="Progress{T}"/>.
+    /// progress callback at least once during transformation when using a
+    /// <see cref="SynchronousProgress{T}"/>.
     /// </summary>
     [Fact]
     public async Task TransformAsync_with_progress_invokes_callback_at_least_once_Async()
@@ -500,7 +500,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     [Fact]
     public async Task TransformAsync_with_progress_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -644,8 +644,8 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
     /// <summary>
     /// Verifies that <c>TransformAsync(items, IProgress&lt;TProgress&gt;, CancellationToken)</c>
-    /// invokes the progress callback at least once during transformation when using a standard
-    /// <see cref="Progress{T}"/>.
+    /// invokes the progress callback at least once during transformation when using a
+    /// <see cref="SynchronousProgress{T}"/>.
     /// </summary>
     [Fact]
     public async Task TransformAsync_with_progress_and_token_invokes_callback_at_least_once_Async()
@@ -668,7 +668,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     [Fact]
     public async Task TransformAsync_with_progress_and_token_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -1022,6 +1022,16 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
         Assert.Equal(0, counter.Count);
     }
+
+
+
+    /// <summary>
+    /// Returns the items fed to the transformer. Defaults to <see cref="CreateExpectedItems"/>, which
+    /// suits an identity transformer; override it for a transformer that changes its items (#1442).
+    /// Each source item must produce exactly one output item, in order, so that transforming this
+    /// list yields <see cref="CreateExpectedItems"/>.
+    /// </summary>
+    protected virtual IReadOnlyList<TItem> CreateSourceItems() => CreateExpectedItems();
 
 
 
