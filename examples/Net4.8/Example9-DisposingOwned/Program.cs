@@ -25,26 +25,34 @@ namespace Example9_DisposingOwned
             // this internally; here we spell it out.
             var stream = File.Create(path);
 
-            // .To(loader) terminates the pipeline into an IEtlPipelineSink.
-            // .DisposingOwned(stream) wraps that sink so the factory-opened stream is disposed
-            // after RunAsync finishes — whether it succeeds or throws. On .NET Framework the
-            // FileStream implements only IDisposable, so it is disposed synchronously.
-            await EtlPipeline
-                .Create()
-                .From(Lines())
-                .To(new FileLineLoader(stream))
-                .DisposingOwned(stream)
-                .RunAsync();
-
-            // Proof the stream was closed: if it were still open, File.ReadAllLines would throw
-            // IOException (the file would still be locked for writing).
-            Console.WriteLine(ConsoleColors.Green + "Wrote and closed:" + ConsoleColors.Reset + " " + path + "\n");
-            foreach (var line in File.ReadAllLines(path))
+            // The run and the read-back sit in a try/finally so the temp file is deleted even when
+            // RunAsync throws (DisposingOwned has already closed the stream by then).
+            try
             {
-                Console.WriteLine("  " + line);
+                // .To(loader) terminates the pipeline into an IEtlPipelineSink.
+                // .DisposingOwned(stream) wraps that sink so the factory-opened stream is disposed
+                // after RunAsync finishes — whether it succeeds or throws. On .NET Framework the
+                // FileStream implements only IDisposable, so it is disposed synchronously.
+                await EtlPipeline
+                    .Create()
+                    .From(Lines())
+                    .To(new FileLineLoader(stream))
+                    .DisposingOwned(stream)
+                    .RunAsync();
+
+                // Proof the stream was closed: if it were still open, File.ReadAllLines would throw
+                // IOException (the file would still be locked for writing).
+                Console.WriteLine(ConsoleColors.Green + "Wrote and closed:" + ConsoleColors.Reset + " " + path + "\n");
+                foreach (var line in File.ReadAllLines(path))
+                {
+                    Console.WriteLine("  " + line);
+                }
+            }
+            finally
+            {
+                File.Delete(path);
             }
 
-            File.Delete(path);
             Console.WriteLine("\n" + ConsoleColors.Yellow +
                 "Pipeline completed; the file stream was disposed by DisposingOwned." + ConsoleColors.Reset);
         }
