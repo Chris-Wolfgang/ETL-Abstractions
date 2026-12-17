@@ -126,6 +126,28 @@ public sealed class ItemErrorPolicyTests
 
 
     [Fact]
+    public void SkipAndDeadLetter_collection_when_deadLetters_is_an_array_throws_ArgumentException()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => ItemErrorPolicy.SkipAndDeadLetter(new ItemErrorContext[1]));
+
+        Assert.Equal("deadLetters", exception.ParamName);
+    }
+
+
+
+    [Fact]
+    public void SkipDeadLetterAndLog_collection_when_deadLetters_is_read_only_throws_ArgumentException()
+    {
+        var readOnly = new List<ItemErrorContext>().AsReadOnly();
+
+        var exception = Assert.Throws<ArgumentException>(() => ItemErrorPolicy.SkipDeadLetterAndLog(readOnly, new RecordingLogger()));
+
+        Assert.Equal("deadLetters", exception.ParamName);
+    }
+
+
+
+    [Fact]
     public void SkipDeadLetterAndLog_collection_when_logger_is_null_throws_ArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(() => ItemErrorPolicy.SkipDeadLetterAndLog(new List<ItemErrorContext>(), null!));
