@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Wolfgang.Etl.Abstractions;
 
 namespace Example4b_WithTransformerProgress.ETL;
@@ -46,36 +47,56 @@ internal class FibonacciExtractor : IExtractWithProgressAsync<int, EtlProgress>
 
 
 
-    public async IAsyncEnumerable<int> ExtractAsync(IProgress<EtlProgress> progress)
+    public IAsyncEnumerable<int> ExtractAsync(IProgress<EtlProgress> progress)
     {
+        // Checked here, not in the iterator: an iterator body does not run until the first
+        // MoveNextAsync, so a null argument would otherwise surface at the first await foreach.
         ArgumentNullException.ThrowIfNull(progress);
 
+        return ExtractWithProgressAsync(progress);
+    }
+
+
+
+    private async IAsyncEnumerable<int> ExtractWithProgressAsync(IProgress<EtlProgress> progress)
+    {
         Console.WriteLine($"{ConsoleColors.Green}Extracting{ConsoleColors.Reset} Fibonacci numbers asynchronously...\n");
 
-        var count = 0;
-        await using var timer = new Timer
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
+        var timer = new Timer
         (
-            _ => progress.Report(new EtlProgress(Volatile.Read(ref count))),
+            _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        var current = 1;
-        var previous = 0;
-        for (var x = 0; x < 10; ++x)
+        try
         {
-            Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
-            yield return current;
-            count = Interlocked.Increment(ref count);
+            var current = 1;
+            var previous = 0;
+            for (var x = 0; x < 10; ++x)
+            {
+                Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
+                yield return current;
+                Interlocked.Increment(ref count.Value);
 
-            var temp = current;
-            current += previous;
-            previous = temp;
-            await Task.Delay(100); // Simulate asynchronous operation
+                var temp = current;
+                current += previous;
+                previous = temp;
+                await Task.Delay(100); // Simulate asynchronous operation
+            }
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it.
+            await timer.DisposeAsync();
         }
 
-        progress.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
         Console.WriteLine($"{ConsoleColors.Green}Extraction{ConsoleColors.Reset} completed.\n");
     }
