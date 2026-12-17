@@ -57,7 +57,7 @@ public abstract class TransformWithCancellationAsyncContractTests<TSut, TItem>
 
     /// <summary>
     /// Returns the expected items that the SUT should yield when created with
-    /// <see cref="CreateSut(int)"/>. Must return at least 5 items.
+    /// <see cref="CreateSut(int)"/>. Must return at least 3 items.
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateExpectedItems();
 

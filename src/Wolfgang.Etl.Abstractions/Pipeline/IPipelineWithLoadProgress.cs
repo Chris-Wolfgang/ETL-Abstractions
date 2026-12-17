@@ -20,5 +20,8 @@ public interface IPipelineWithLoadProgress<out TProgress> : IPipeline
     /// <param name="progress">The progress sink to forward reports to.</param>
     /// <returns>The same pipeline, typed as <see cref="IPipeline"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="progress"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// <see cref="WithProgress"/> was already called on this pipeline.
+    /// </exception>
     IPipeline WithProgress(IProgress<TProgress> progress);
 }

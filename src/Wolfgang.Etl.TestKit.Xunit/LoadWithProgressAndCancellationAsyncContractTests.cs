@@ -59,7 +59,7 @@ public abstract class LoadWithProgressAndCancellationAsyncContractTests<TSut, TI
 
 
     /// <summary>
-    /// Returns the source items used to feed the loader. Must return at least 5 items.
+    /// Returns the source items used to feed the loader. Must return at least 3 items.
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateSourceItems();
 
