@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -56,10 +57,11 @@ public class TestLoader<T> : LoaderBase<T, Report>
     // ------------------------------------------------------------------
 
     private readonly bool _collectItems;
-    private readonly List<T> _buffer = new List<T>();
+    private ConcurrentQueue<T> _buffer = new ConcurrentQueue<T>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
+    private IProgress<Report>? _currentProgress;
 
 
 
@@ -197,11 +199,15 @@ public class TestLoader<T> : LoaderBase<T, Report>
         if (!_progressTimerWired)
         {
             _progressTimerWired = true;
-            _elapsedHandler = () => progress.Report(CreateProgressReport());
+            _elapsedHandler = () => _currentProgress!.Report(CreateProgressReport());
             _progressTimer.Elapsed += _elapsedHandler;
         }
 
-        return _progressTimer;
+        // The handler is wired once but reads the current run's sink, and the wrapper keeps the
+        // base from disposing the caller's timer at the end of the run, so the double can be
+        // run again with the same injected timer (#1444).
+        _currentProgress = progress;
+        return new NonOwningProgressTimer(_progressTimer);
     }
 
 
@@ -246,7 +252,7 @@ public class TestLoader<T> : LoaderBase<T, Report>
     {
         token.ThrowIfCancellationRequested();
 
-        _buffer.Clear();
+        Volatile.Write(ref _buffer, new ConcurrentQueue<T>());
 
         try
         {
@@ -263,7 +269,7 @@ public class TestLoader<T> : LoaderBase<T, Report>
 
                 if (_collectItems && !IsDryRun)
                 {
-                    _buffer.Add(item);
+                    _buffer.Enqueue(item);
                 }
 
                 IncrementCurrentItemCount();

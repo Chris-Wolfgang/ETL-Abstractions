@@ -40,6 +40,36 @@ public class ManualProgressTimerCoreTests
 
 
     [Fact]
+    public async Task Tick_when_the_progress_callback_throws_swallows_the_exception()
+    {
+        // Documents #1443: the tick runs through the stage's real progress timer, which never lets an
+        // exception escape a tick, so a failing callback (or assertion) inside a tick is not seen here.
+        var timer = new ManualProgressTimerCore();
+        var sut = new TestExtractor<int>(new[] { 1, 2, 3 });
+        sut.WithManualProgressTimer(timer);
+
+        var callbackCount = 0;
+        // Only the tick's report throws; the final report on disposal must succeed.
+        var progress = new SyncProgress<Report>(_ =>
+        {
+            if (++callbackCount == 1)
+            {
+                throw new InvalidOperationException("sink failed");
+            }
+        });
+
+        await using var enumerator = sut.ExtractAsync(progress).GetAsyncEnumerator();
+        await enumerator.MoveNextAsync();
+
+        var exception = Record.Exception(() => timer.Tick());
+
+        Assert.Null(exception);
+        Assert.Equal(1, callbackCount);
+    }
+
+
+
+    [Fact]
     public void WithManualProgressTimer_when_extractor_is_null_throws_ArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>
