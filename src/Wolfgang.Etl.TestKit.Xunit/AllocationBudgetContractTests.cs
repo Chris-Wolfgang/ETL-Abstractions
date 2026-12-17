@@ -40,8 +40,8 @@ namespace Wolfgang.Etl.TestKit.Xunit;
 /// </para>
 /// <para>
 /// <b>Framework support.</b> <c>GC.GetTotalAllocatedBytes</c> exists on
-/// .NET 6.0+ (net-core-app 3.0 / netstandard 2.1) only. On the kit's older target frameworks
-/// (net462 / netstandard2.0) the budget test skips (passes without measuring).
+/// .NET Core 3.0+ and .NET 5.0+, so the package's <c>net5.0</c> and later builds measure. Its <c>net462</c>, <c>net481</c> and <c>netstandard2.0</c> builds cannot,
+/// and there the budget test passes without measuring. That includes a .NET Framework test project and a <c>netcoreapp3.1</c> test project, which resolves the <c>netstandard2.0</c> build (#1447).
 /// </para>
 /// </remarks>
 /// <example>
@@ -122,15 +122,15 @@ public abstract class AllocationBudgetContractTests<TSut>
     [Fact]
     public Task Hot_path_stays_within_the_allocation_budget_Async()
     {
-#if NET6_0_OR_GREATER
+#if NET5_0_OR_GREATER
         return RunBudgetAsync();
 #else
-        // GC.GetTotalAllocatedBytes is net6.0+ (netcoreapp3.0 / netstandard2.1) only; skip here.
+        // GC.GetTotalAllocatedBytes is not in net462 / net481 / netstandard2.0; pass without measuring.
         return Task.CompletedTask;
 #endif
     }
 
-#if NET6_0_OR_GREATER
+#if NET5_0_OR_GREATER
     private async Task RunBudgetAsync()
     {
         // Warm up so JIT / first-run allocations do not land in the measurement window.

@@ -231,7 +231,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 | Issue | Before | After |
 |-------|--------|-------|
-| **Framework Coverage** | Default framework only | All frameworks (net5.0-10.0, net462-481) |
+| **Framework Coverage** | Default framework only | All frameworks (net5.0-11.0, net462-481) |
 | **Code Coverage** | Not enforced | Production and test-assembly thresholds enforced |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |

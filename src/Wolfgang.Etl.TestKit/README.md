@@ -49,7 +49,8 @@ var progress = new LastReport();
 await using var e = extractor.ExtractAsync(progress).GetAsyncEnumerator();
 await e.MoveNextAsync();
 timer.Tick();                 // fires the progress callback exactly once, on this thread
-// progress.Value is now the stage's Report
+// progress.Value is now the stage's Report. Assert on it here, after Tick() returns: an exception
+// thrown inside the tick (by the report or the sink, a failed assertion included) is swallowed.
 
 // Keeps the last report it was given. (Progress<T> would post it to the thread pool instead.)
 sealed class LastReport : IProgress<Report>

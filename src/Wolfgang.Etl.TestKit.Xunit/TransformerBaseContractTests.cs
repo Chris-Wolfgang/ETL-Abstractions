@@ -461,15 +461,15 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
         var timer = new ManualProgressTimerCore();
         var sut = CreateSut();
         sut.WithManualProgressTimer(timer);
-        TProgress? captured = default;
-        var progress = new SynchronousProgress<TProgress>(r => captured = r);
+        var callbacks = 0;
+        var progress = new SynchronousProgress<TProgress>(_ => callbacks++);
 
         var enumerator = sut.TransformAsync(CreateInputItemsAsync(), progress).GetAsyncEnumerator();
         await using var enumeratorDisposal = enumerator.ConfigureAwait(false);
         await enumerator.MoveNextAsync().ConfigureAwait(false);
+        var callbacksBeforeTick = callbacks;
         timer.Tick();
-
-        Assert.NotNull(captured);
+        Assert.Equal(callbacksBeforeTick + 1, callbacks); // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
     }
 
 
@@ -629,15 +629,15 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
         var timer = new ManualProgressTimerCore();
         var sut = CreateSut();
         sut.WithManualProgressTimer(timer);
-        TProgress? captured = default;
-        var progress = new SynchronousProgress<TProgress>(r => captured = r);
+        var callbacks = 0;
+        var progress = new SynchronousProgress<TProgress>(_ => callbacks++);
 
         var enumerator = sut.TransformAsync(CreateInputItemsAsync(), progress, CancellationToken.None).GetAsyncEnumerator();
         await using var enumeratorDisposal = enumerator.ConfigureAwait(false);
         await enumerator.MoveNextAsync().ConfigureAwait(false);
+        var callbacksBeforeTick = callbacks;
         timer.Tick();
-
-        Assert.NotNull(captured);
+        Assert.Equal(callbacksBeforeTick + 1, callbacks); // Counted, not Assert.NotNull: a value-type TProgress is never null (#1445).
     }
 
 
@@ -985,7 +985,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
         try
         {
-            var source = counter.CountAsync(CreateInputItemsAsync(), token: cts.Token);
+            var source = counter.CountAsync(ContractSources.AtLeast(CreateExpectedItems(), ContractSources.StopReadingSourceLength).ToAsyncEnumerable(), token: cts.Token);
 
             await foreach (var _ in sut.TransformAsync(source, cts.Token).ConfigureAwait(false))
             {
@@ -1032,4 +1032,62 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
     /// list yields <see cref="CreateExpectedItems"/>.
     /// </summary>
     protected virtual IReadOnlyList<TItem> CreateSourceItems() => CreateExpectedItems();
+
+
+
+    // ------------------------------------------------------------------
+    // SkipItemCount combined with MaximumItemCount (#1441)
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// Verifies that <c>SkipItemCount</c> and <c>MaximumItemCount</c> compose: the skipped items do
+    /// not count toward the maximum, so skip 1 and maximum 2 yields the second and third items.
+    /// </summary>
+    [Fact]
+    public async Task TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+    {
+        var expected = CreateExpectedItems();
+        Assert.True(expected.Count >= 3, "CreateExpectedItems() must return at least 3 items.");
+
+        var sut = CreateConfiguredSut(maximumItemCount: 2, skipItemCount: 1);
+
+        var actual = await sut.TransformAsync(CreateInputItemsAsync()).ToListAsync().ConfigureAwait(false);
+
+        Assert.Equal(new[] { expected[1], expected[2] }, actual);
+        Assert.Equal(2, sut.CurrentItemCount);
+        Assert.Equal(1, sut.CurrentSkippedItemCount);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>SkipItemCount</c> equal to the number of items skips every item.
+    /// </summary>
+    [Fact]
+    public async Task TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+    {
+        var expected = CreateExpectedItems();
+        var sut = CreateConfiguredSut(skipItemCount: expected.Count);
+
+        var actual = await sut.TransformAsync(CreateInputItemsAsync()).ToListAsync().ConfigureAwait(false);
+
+        Assert.Empty(actual);
+        Assert.Equal(0, sut.CurrentItemCount);
+        Assert.Equal(expected.Count, sut.CurrentSkippedItemCount);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>SkipItemCount</c> larger than the number of items skips every item and
+    /// counts only the items that existed.
+    /// </summary>
+    [Fact]
+    public async Task TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+    {
+        var expected = CreateExpectedItems();
+        var sut = CreateConfiguredSut(skipItemCount: expected.Count + 5);
+
+        var actual = await sut.TransformAsync(CreateInputItemsAsync()).ToListAsync().ConfigureAwait(false);
+
+        Assert.Empty(actual);
+        Assert.Equal(0, sut.CurrentItemCount);
+        Assert.Equal(expected.Count, sut.CurrentSkippedItemCount);
+    }
 }
