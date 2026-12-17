@@ -25,7 +25,7 @@ internal sealed class PullCounter
 
     /// <summary>
     /// Wraps an async source, incrementing <see cref="Count"/> as each item is pulled and
-    /// awaiting <paramref name="onPull"/> after each increment (used to trigger cancellation
+    /// invoking <paramref name="onPull"/> after each increment (used to trigger cancellation
     /// after a chosen number of pulls).
     /// </summary>
     public async IAsyncEnumerable<T> CountAsync<T>
