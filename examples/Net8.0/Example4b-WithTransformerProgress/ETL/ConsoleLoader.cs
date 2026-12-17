@@ -52,7 +52,7 @@ internal class ConsoleLoader : ILoadWithProgressAsync<string, EtlProgress>
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -60,13 +60,17 @@ internal class ConsoleLoader : ILoadWithProgressAsync<string, EtlProgress>
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-
-        await foreach (var item in items)
+        // Leaving the block disposes the timer with DisposeAsync, which waits for any in-flight
+        // callback, so no periodic report can arrive after the final report below.
+        await using (timer)
         {
-            Console.WriteLine($"Loading item: {item}\n");
-            await Task.Delay(50); // Simulate some delay for loading
-            Interlocked.Increment(ref count.Value);
+            await foreach (var item in items)
+            {
+                Console.WriteLine($"Loading item: {item}\n");
+                await Task.Delay(50); // Simulate some delay for loading
+                Interlocked.Increment(ref count.Value);
 
+            }
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count

@@ -102,7 +102,7 @@ internal class FibonacciExtractor : IExtractWithProgressAndCancellationAsync<int
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -110,18 +110,23 @@ internal class FibonacciExtractor : IExtractWithProgressAndCancellationAsync<int
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        var current = 1;
-        var previous = 0;
-        for (var x = 0; x < 10; ++x)
+        // Leaving the block disposes the timer with DisposeAsync, which waits for any in-flight
+        // callback, so no periodic report can arrive after the final report below.
+        await using (timer)
         {
-            Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
-            yield return current;
-            Interlocked.Increment(ref count.Value);
+            var current = 1;
+            var previous = 0;
+            for (var x = 0; x < 10; ++x)
+            {
+                Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
+                yield return current;
+                Interlocked.Increment(ref count.Value);
 
-            var temp = current;
-            current += previous;
-            previous = temp;
-            await Task.Delay(100); // Simulate asynchronous operation
+                var temp = current;
+                current += previous;
+                previous = temp;
+                await Task.Delay(100); // Simulate asynchronous operation
+            }
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
@@ -138,7 +143,7 @@ internal class FibonacciExtractor : IExtractWithProgressAndCancellationAsync<int
         // A box, not a local: the timer callback and the loop then share one object and no captured
         // local is written from two scopes.
         var count = new StrongBox<int>();
-        await using var timer = new Timer
+        var timer = new Timer
         (
             _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
@@ -146,28 +151,33 @@ internal class FibonacciExtractor : IExtractWithProgressAndCancellationAsync<int
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        var current = 1;
-        var previous = 0;
-        for (var x = 0; x < 10; ++x)
+        // Leaving the block disposes the timer with DisposeAsync, which waits for any in-flight
+        // callback, so no periodic report can arrive after the final report below.
+        await using (timer)
         {
-            // You can either throw an exception if cancellation is requested 
-            // by calling token.ThrowIfCancellationRequested() at this point,
-
-            // or gracefully handle it.
-            if (token.IsCancellationRequested)
+            var current = 1;
+            var previous = 0;
+            for (var x = 0; x < 10; ++x)
             {
-                Console.WriteLine($"{ConsoleColors.Red}Extraction cancelled{ConsoleColors.Reset}.");
-                yield break;
+                // You can either throw an exception if cancellation is requested 
+                // by calling token.ThrowIfCancellationRequested() at this point,
+
+                // or gracefully handle it.
+                if (token.IsCancellationRequested)
+                {
+                    Console.WriteLine($"{ConsoleColors.Red}Extraction cancelled{ConsoleColors.Reset}.");
+                    yield break;
+                }
+
+                Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
+                yield return current;
+                Interlocked.Increment(ref count.Value);
+
+                var temp = current;
+                current += previous;
+                previous = temp;
+                await Task.Delay(100, CancellationToken.None); // Simulate asynchronous operation
             }
-
-            Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");
-            yield return current;
-            Interlocked.Increment(ref count.Value);
-
-            var temp = current;
-            current += previous;
-            previous = temp;
-            await Task.Delay(100, CancellationToken.None); // Simulate asynchronous operation
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
