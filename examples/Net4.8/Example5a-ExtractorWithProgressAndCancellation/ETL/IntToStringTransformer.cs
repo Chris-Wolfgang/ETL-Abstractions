@@ -84,12 +84,14 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
 
 
 
-    public async IAsyncEnumerable<string> TransformAsync
+    public IAsyncEnumerable<string> TransformAsync
         (
             IAsyncEnumerable<int> items,
             IProgress<EtlProgress> progress
         )
     {
+        // Checked here, not in the iterator: an iterator body does not run until the first
+        // MoveNextAsync, so a null argument would otherwise surface at the first await foreach.
         if (items == null)
         {
             throw new ArgumentNullException(nameof(items));
@@ -100,12 +102,49 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             throw new ArgumentNullException(nameof(progress));
         }
 
+        return TransformWithProgressAsync(items, progress);
+    }
+
+
+
+    public IAsyncEnumerable<string> TransformAsync
+    (
+        IAsyncEnumerable<int> items,
+        IProgress<EtlProgress> progress,
+        CancellationToken token
+    )
+    {
+        // Checked here, not in the iterator: an iterator body does not run until the first
+        // MoveNextAsync, so a null argument would otherwise surface at the first await foreach.
+        if (items == null)
+        {
+            throw new ArgumentNullException(nameof(items));
+        }
+
+        if (progress == null)
+        {
+            throw new ArgumentNullException(nameof(progress));
+        }
+
+        return TransformWithProgressAndCancellationAsync(items, progress, token);
+    }
+
+
+
+    private async IAsyncEnumerable<string> TransformWithProgressAsync
+        (
+            IAsyncEnumerable<int> items,
+            IProgress<EtlProgress> progress
+        )
+    {
         Console.WriteLine($"{ConsoleColors.Green}Transforming{ConsoleColors.Reset} integers to strings asynchronously...\n");
 
-        var count = 0;
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
         using var timer = new Timer
         (
-            _ => progress.Report(new EtlProgress(Volatile.Read(ref count))),
+            _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
@@ -117,40 +156,32 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             Console.WriteLine($"Transforming integer {item} to string.");
             await Task.Delay(50); // Simulate some delay for transformation
             yield return item.ToString();
-            count = Interlocked.Increment(ref count);
+            Interlocked.Increment(ref count.Value);
 
         }
 
-        progress.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
         Console.WriteLine($"{ConsoleColors.Green}Transformation{ConsoleColors.Reset} completed.\n");
     }
 
 
 
-    public async IAsyncEnumerable<string> TransformAsync
+    private async IAsyncEnumerable<string> TransformWithProgressAndCancellationAsync
     (
         IAsyncEnumerable<int> items,
         IProgress<EtlProgress> progress,
         [EnumeratorCancellation] CancellationToken token
     )
     {
-        if (items == null)
-        {
-            throw new ArgumentNullException(nameof(items));
-        }
-
-        if (progress == null)
-        {
-            throw new ArgumentNullException(nameof(progress));
-        }
-
         Console.WriteLine($"{ConsoleColors.Green}Transforming{ConsoleColors.Reset} integers to strings asynchronously...\n");
 
-        var count = 0;
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
         using var timer = new Timer
         (
-                _ => progress.Report(new EtlProgress(Volatile.Read(ref count))),
+                _ => progress.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
@@ -160,7 +191,7 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
         await foreach (var item in items)
         {
             // You can either throw an exception if cancellation is requested 
-            // token.ThrowIfCancellationRequested();
+            // by calling token.ThrowIfCancellationRequested() at this point,
 
             // or gracefully handle it.
             if (token.IsCancellationRequested)
@@ -172,11 +203,11 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             Console.WriteLine($"Transforming integer {item} to string.");
             await Task.Delay(50, CancellationToken.None); // Simulate some delay for transformation
             yield return item.ToString();
-            count = Interlocked.Increment(ref count);
+            Interlocked.Increment(ref count.Value);
 
         }
 
-        progress.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
         Console.WriteLine($"{ConsoleColors.Green}Transformation{ConsoleColors.Reset} completed.\n");
     }
