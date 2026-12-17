@@ -92,7 +92,7 @@ public class GuardParityTests
     [Fact]
     public void GuardExtractor_ReportingInterval_init_when_value_is_below_the_floor_throws_with_ParamName_ActualValue_and_the_runtime_message()
     {
-#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (2026-12-15)
+#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (#484)
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new GuardExtractor { ReportingInterval = 0 });
 #pragma warning restore CS0618
 
@@ -106,7 +106,7 @@ public class GuardParityTests
     [Fact]
     public void GuardLoader_MaximumItemCount_init_when_value_is_below_the_floor_throws_with_ParamName_ActualValue_and_the_runtime_message()
     {
-#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (2026-12-15)
+#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (#484)
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new GuardLoader { MaximumItemCount = 0 });
 #pragma warning restore CS0618
 
@@ -120,7 +120,7 @@ public class GuardParityTests
     [Fact]
     public void GuardTransformer_SkipItemCount_init_when_value_is_below_the_floor_throws_with_ParamName_ActualValue_and_the_runtime_message()
     {
-#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (2026-12-15)
+#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (#484)
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new GuardTransformer { SkipItemCount = -1 });
 #pragma warning restore CS0618
 
