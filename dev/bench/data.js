@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797544722146,
+  "lastUpdate": 1797548938629,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -8712,6 +8712,114 @@ window.BENCHMARK_DATA = {
             "value": 6105614.463541667,
             "unit": "ns",
             "range": "± 11596.691463023844"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "300fa9c9bfdffadb490c321d911a69d4f98c302e",
+          "message": "test: report the allocation budget test as skipped where it cannot measure (#1586)\n\nOn net462, net481 and netstandard2.0 the [Fact] was an empty pass, which\nS2699 flags (alert #3008) as a test without an assertion. It is now\n[Fact(Skip = ...)] there, so test results show it as skipped rather than\npassed. Class and member docs say so.\n\nLocal: Release solution build 0 warnings / 0 errors; TestKit.Xunit tests\nnet10.0 420/420 passed (budget test measured), net481 419 passed + 1 skipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T18:05:59-05:00",
+          "tree_id": "0e4e4987d5e22d55aaae8765d2e1f6ff60482fe4",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/300fa9c9bfdffadb490c321d911a69d4f98c302e"
+        },
+        "date": 1797548934242,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 91954.09016927083,
+            "unit": "ns",
+            "range": "± 2943.754063234758"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 112053.98710123698,
+            "unit": "ns",
+            "range": "± 1336.4179477848604"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 8942332.9375,
+            "unit": "ns",
+            "range": "± 13022.128452197709"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 10959372.114583334,
+            "unit": "ns",
+            "range": "± 55479.06064122656"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 25691.07257080078,
+            "unit": "ns",
+            "range": "± 46.55034061544885"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 26133.87674967448,
+            "unit": "ns",
+            "range": "± 83.9811693724727"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 2515827.7799479165,
+            "unit": "ns",
+            "range": "± 14428.088998963893"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 2541625.4752604165,
+            "unit": "ns",
+            "range": "± 5423.958499606678"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 25416.571228027344,
+            "unit": "ns",
+            "range": "± 112.69124585861522"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 25247.610600789387,
+            "unit": "ns",
+            "range": "± 22.61515337439908"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 55629.96697998047,
+            "unit": "ns",
+            "range": "± 177.46739810584907"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2510967.6263020835,
+            "unit": "ns",
+            "range": "± 8943.746414379055"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2496370.6171875,
+            "unit": "ns",
+            "range": "± 3058.7444588209187"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 5343785.8125,
+            "unit": "ns",
+            "range": "± 28865.188083786423"
           }
         ]
       }
