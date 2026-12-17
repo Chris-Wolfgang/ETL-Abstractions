@@ -261,7 +261,6 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
                     token.ThrowIfCancellationRequested();   // the only place a mid-replay cancel is seen (#1446)
                     yield return item;
                 }
-
                 yield break;
             }
 
