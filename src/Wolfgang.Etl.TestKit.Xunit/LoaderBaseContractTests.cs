@@ -953,7 +953,7 @@ public abstract class LoaderBaseContractTests<TSut, TItem, TProgress>
         var counter = new PullCounter();
         var source = counter.CountAsync
         (
-            CreateInputItemsAsync(),
+            ContractSources.AtLeast(CreateSourceItems(), ContractSources.StopReadingSourceLength).ToAsyncEnumerable(),
             onPull: () => { if (counter.Count == 3) { cts.Cancel(); } },
             token: cts.Token
         );

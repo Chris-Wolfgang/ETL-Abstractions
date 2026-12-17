@@ -985,7 +985,7 @@ public abstract class TransformerBaseContractTests<TSut, TItem, TProgress>
 
         try
         {
-            var source = counter.CountAsync(CreateInputItemsAsync(), token: cts.Token);
+            var source = counter.CountAsync(ContractSources.AtLeast(CreateExpectedItems(), ContractSources.StopReadingSourceLength).ToAsyncEnumerable(), token: cts.Token);
 
             await foreach (var _ in sut.TransformAsync(source, cts.Token).ConfigureAwait(false))
             {
