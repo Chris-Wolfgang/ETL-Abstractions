@@ -126,7 +126,9 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        try
+        // Leaving the block disposes the timer with DisposeAsync, which waits for any in-flight
+        // callback, so no periodic report can arrive after the final report below.
+        await using (timer)
         {
             await foreach (var item in items)
             {
@@ -136,12 +138,6 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
                 Interlocked.Increment(ref count.Value);
 
             }
-        }
-        finally
-        {
-            // Stop the timer and wait for any in-flight callback before the final report, so no
-            // periodic report can arrive after it.
-            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
@@ -171,7 +167,9 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-        try
+        // Leaving the block disposes the timer with DisposeAsync, which waits for any in-flight
+        // callback, so no periodic report can arrive after the final report below.
+        await using (timer)
         {
             await foreach (var item in items)
             {
@@ -191,12 +189,6 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
                 Interlocked.Increment(ref count.Value);
 
             }
-        }
-        finally
-        {
-            // Stop the timer and wait for any in-flight callback before the final report, so no
-            // periodic report can arrive after it.
-            await timer.DisposeAsync();
         }
 
         progress.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count

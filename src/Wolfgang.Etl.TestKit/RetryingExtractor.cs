@@ -210,7 +210,9 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
         [EnumeratorCancellation] CancellationToken token
     )
     {
-        for (var attempt = 1; ; attempt++)
+        // The constructor guarantees _maxAttempts >= 1, so the last attempt always ends the loop
+        // by yielding or by rethrowing; the loop condition only states the bound.
+        for (var attempt = 1; attempt <= _maxAttempts; attempt++)
         {
             var buffer = new List<T>();
             var failure = await BufferAttemptAsync(workerFactory, buffer, token).ConfigureAwait(false);
@@ -226,7 +228,7 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
                 yield break;
             }
 
-            if (attempt >= _maxAttempts)
+            if (attempt == _maxAttempts)
             {
                 failure.Throw();
             }
