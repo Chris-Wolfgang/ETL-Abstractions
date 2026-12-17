@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Wolfgang.Etl.Abstractions;
 
 namespace Example6_ReducingDuplicateCode.ETL;
@@ -77,27 +78,37 @@ internal class ConsoleLoader : ILoadWithProgressAndCancellationAsync<string, Etl
 
         Console.WriteLine($"{ConsoleColors.Green}Loading{ConsoleColors.Reset} data to console asynchronously...\n");
 
-        var count = 0;
-        await using var timer = new Timer
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
+        var timer = new Timer
         (
-            _ => progress?.Report(new EtlProgress(Volatile.Read(ref count))),
+            _ => progress?.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
-        ).ConfigureAwait(false);
+        );
 
-
-        await foreach (var item in items.WithCancellation(token))
+        try
         {
-            token.ThrowIfCancellationRequested();
+            await foreach (var item in items.WithCancellation(token))
+            {
+                token.ThrowIfCancellationRequested();
 
-            Console.WriteLine($"Loading item: {item}\n");
-            await Task.Delay(50, token).ConfigureAwait(false); // Simulate some delay for loading
-            count = Interlocked.Increment(ref count);
+                Console.WriteLine($"Loading item: {item}\n");
+                await Task.Delay(50, token).ConfigureAwait(false); // Simulate some delay for loading
+                Interlocked.Increment(ref count.Value);
 
+            }
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it.
+            await timer.DisposeAsync().ConfigureAwait(false);
         }
 
-        progress?.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress?.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
 
         Console.WriteLine($"{ConsoleColors.Green}Loading{ConsoleColors.Reset} completed.\n");

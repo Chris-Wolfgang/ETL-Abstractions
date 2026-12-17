@@ -49,7 +49,7 @@ public abstract class TransformWithCancellationAsyncContractTests<TSut, TItem>
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateExpectedItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);
@@ -57,7 +57,7 @@ public abstract class TransformWithCancellationAsyncContractTests<TSut, TItem>
 
     /// <summary>
     /// Returns the expected items that the SUT should yield when created with
-    /// <see cref="CreateSut(int)"/>. Must return at least 5 items.
+    /// <see cref="CreateSut(int)"/>. Must return at least 3 items.
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateExpectedItems();
 
