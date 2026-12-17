@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -56,7 +57,7 @@ public class TestLoader<T> : LoaderBase<T, Report>
     // ------------------------------------------------------------------
 
     private readonly bool _collectItems;
-    private readonly SynchronizedList<T> _buffer = new SynchronizedList<T>();
+    private ConcurrentQueue<T> _buffer = new ConcurrentQueue<T>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
@@ -251,7 +252,7 @@ public class TestLoader<T> : LoaderBase<T, Report>
     {
         token.ThrowIfCancellationRequested();
 
-        _buffer.Clear();
+        Volatile.Write(ref _buffer, new ConcurrentQueue<T>());
 
         try
         {
@@ -268,7 +269,7 @@ public class TestLoader<T> : LoaderBase<T, Report>
 
                 if (_collectItems && !IsDryRun)
                 {
-                    _buffer.Add(item);
+                    _buffer.Enqueue(item);
                 }
 
                 IncrementCurrentItemCount();
