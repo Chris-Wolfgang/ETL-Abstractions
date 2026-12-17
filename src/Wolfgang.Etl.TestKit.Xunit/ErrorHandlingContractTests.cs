@@ -36,7 +36,7 @@ namespace Wolfgang.Etl.TestKit.Xunit;
 /// {
 ///     protected override async Task&lt;ErrorHandlingOutcome&gt; RunSingleFaultScenarioAsync(ItemErrorAction policy)
 ///     {
-///         var sut = new MyExtractor(SourceWithOneBadRow()) { ErrorPolicy = policy };
+///         var sut = new MyExtractor(SourceWithOneBadRow()) { ErrorPolicy = _ => policy };
 ///         var aborted = false;
 ///         try { await foreach (var _ in sut.ExtractAsync()) { } }
 ///         catch { aborted = true; }
