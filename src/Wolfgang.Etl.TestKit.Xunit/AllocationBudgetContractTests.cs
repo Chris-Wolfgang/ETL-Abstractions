@@ -41,7 +41,7 @@ namespace Wolfgang.Etl.TestKit.Xunit;
 /// <para>
 /// <b>Framework support.</b> <c>GC.GetTotalAllocatedBytes</c> exists on
 /// .NET Core 3.0+ and .NET 5.0+, so the package's <c>net5.0</c> and later builds measure. Its <c>net462</c>, <c>net481</c> and <c>netstandard2.0</c> builds cannot,
-/// and there the budget test passes without measuring. That includes a .NET Framework test project and a <c>netcoreapp3.1</c> test project, which resolves the <c>netstandard2.0</c> build (#1447).
+/// and there the budget test is reported as skipped. That includes a .NET Framework test project and a <c>netcoreapp3.1</c> test project, which resolves the <c>netstandard2.0</c> build (#1447).
 /// </para>
 /// </remarks>
 /// <example>
@@ -116,11 +116,11 @@ public abstract class AllocationBudgetContractTests<TSut>
 
     /// <summary>
     /// Verifies that the SUT's hot path stays within <see cref="MaxBytesPerItem"/> of marginal
-    /// allocation per item. Skips (passes) on target frameworks without
+    /// allocation per item. Reported as skipped on target frameworks without
     /// <c>GC.GetTotalAllocatedBytes</c>.
     /// </summary>
-    [Fact]
 #if NET5_0_OR_GREATER
+    [Fact]
     public async Task Hot_path_stays_within_the_allocation_budget_Async()
     {
         var best = await MeasureBestBytesPerItemAsync().ConfigureAwait(false);
@@ -132,7 +132,9 @@ public abstract class AllocationBudgetContractTests<TSut>
         );
     }
 #else
-    // GC.GetTotalAllocatedBytes is not in net462 / net481 / netstandard2.0; pass without measuring.
+    // GC.GetTotalAllocatedBytes is not in net462 / net481 / netstandard2.0, so the
+    // budget cannot be measured there: report the test as skipped, not as a pass.
+    [Fact(Skip = "GC.GetTotalAllocatedBytes is not available on this target framework.")]
     public Task Hot_path_stays_within_the_allocation_budget_Async() => Task.CompletedTask;
 #endif
 
