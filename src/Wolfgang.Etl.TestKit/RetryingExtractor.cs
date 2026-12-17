@@ -30,7 +30,7 @@ namespace Wolfgang.Etl.TestKit;
 /// output, which is what a test double needs, but it holds the whole stream in memory and delays the
 /// first item until the worker finishes. A production retry over a large or unbounded source should
 /// instead stream items and make the downstream idempotent (or retry from a checkpoint).
-/// </para>
+/// </para><para>Because of the buffering, the per-run counters (<c>CurrentItemCount</c> and the progress report) run ahead of delivery: they already include every buffered item when the first one is yielded. A cancellation is observed before each buffered item is yielded.</para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -212,52 +212,14 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
     {
         for (var attempt = 1; ; attempt++)
         {
-            var buffer  = new List<T>();
-            ExceptionDispatchInfo? failure = null;
-
-            var enumerator = workerFactory(token).GetAsyncEnumerator(token);
-            try
-            {
-                while (true)
-                {
-                    try
-                    {
-                        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host.
-                        if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
-                        {
-                            break;
-                        }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-#pragma warning disable CA1031 // a test double deliberately captures any worker fault to drive retry
-                    catch (Exception ex)
-                    {
-                        failure = ExceptionDispatchInfo.Capture(ex);
-                        // Stryker disable once Statement : the worker only faults at stream start, so its iterator is
-                        // already done here; dropping this break just costs one MoveNextAsync that returns false.
-                        break;
-                    }
-#pragma warning restore CA1031
-
-                    buffer.Add(enumerator.Current);
-                }
-            }
-            // Stryker disable once Block : the iterator has always completed by the time this finally runs, so
-            // disposing a compiler-generated enumerator is a no-op and dropping the block is unobservable (#434).
-            finally
-            {
-                // Stryker disable once Statement,Boolean : same for the statement itself; the ConfigureAwait flag
-                // is likewise unobservable under the test host (#434).
-                await enumerator.DisposeAsync().ConfigureAwait(false);
-            }
+            var buffer = new List<T>();
+            var failure = await BufferAttemptAsync(workerFactory, buffer, token).ConfigureAwait(false);
 
             if (failure is null)
             {
                 foreach (var item in buffer)
                 {
+                    token.ThrowIfCancellationRequested();   // the only place a mid-replay cancel is seen (#1446)
                     yield return item;
                 }
 
@@ -268,6 +230,54 @@ public class RetryingExtractor<T> : ExtractorBase<T, Report>
             {
                 failure.Throw();
             }
+        }
+    }
+
+
+
+    // Runs one worker attempt to completion, appending its items to buffer. Returns the captured
+    // fault when the worker throws (anything but cancellation), or null when it finished cleanly.
+    private static async Task<ExceptionDispatchInfo?> BufferAttemptAsync
+    (
+        Func<CancellationToken, IAsyncEnumerable<T>> workerFactory,
+        List<T> buffer,
+        CancellationToken token
+    )
+    {
+        var enumerator = workerFactory(token).GetAsyncEnumerator(token);
+        try
+        {
+            while (true)
+            {
+                try
+                {
+                    // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host.
+                    if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
+                    {
+                        return null;
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+#pragma warning disable CA1031 // a test double deliberately captures any worker fault to drive retry
+                catch (Exception ex)
+                {
+                    return ExceptionDispatchInfo.Capture(ex);
+                }
+#pragma warning restore CA1031
+
+                buffer.Add(enumerator.Current);
+            }
+        }
+        // Stryker disable once Block : the iterator has always completed by the time this finally runs, so
+        // disposing a compiler-generated enumerator is a no-op and dropping the block is unobservable (#434).
+        finally
+        {
+            // Stryker disable once Statement,Boolean : same for the statement itself; the ConfigureAwait flag
+            // is likewise unobservable under the test host (#434).
+            await enumerator.DisposeAsync().ConfigureAwait(false);
         }
     }
 }
