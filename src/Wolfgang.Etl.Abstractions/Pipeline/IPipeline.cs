@@ -26,9 +26,9 @@ namespace Wolfgang.Etl.Abstractions;
 /// try
 /// {
 ///     await Pipeline
-///         .Extract(e)
-///         .Transform(t)
-///         .Load(l)
+///         .Extract(orderExtractor)
+///         .Transform(enrichTransformer)
+///         .Load(sqlLoader)
 ///         .RunAsync(token);
 /// }
 /// catch (OperationCanceledException)
