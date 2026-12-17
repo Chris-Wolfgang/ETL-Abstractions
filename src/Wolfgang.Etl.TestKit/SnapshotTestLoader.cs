@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -55,7 +56,7 @@ public class SnapshotTestLoader<T> : LoaderBase<T, Report>
     // Fields
     // ------------------------------------------------------------------
 
-    private readonly SynchronizedList<T> _buffer = new SynchronizedList<T>();
+    private ConcurrentQueue<T> _buffer = new ConcurrentQueue<T>();
     private readonly Func<T, string> _formatter;
 
 
@@ -168,7 +169,7 @@ public class SnapshotTestLoader<T> : LoaderBase<T, Report>
     {
         token.ThrowIfCancellationRequested();
 
-        _buffer.Clear();
+        Volatile.Write(ref _buffer, new ConcurrentQueue<T>());
 
         // Stryker disable once Boolean : the false argument to ConfigureAwait is required on net462
         // and netstandard2.0, and passing true instead is behaviourally identical under the test host
@@ -183,7 +184,7 @@ public class SnapshotTestLoader<T> : LoaderBase<T, Report>
                 continue;
             }
 
-            _buffer.Add(item);
+            _buffer.Enqueue(item);
 
             IncrementCurrentItemCount();
 

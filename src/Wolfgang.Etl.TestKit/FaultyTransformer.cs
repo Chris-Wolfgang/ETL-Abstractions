@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -52,7 +53,7 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
     private readonly HashSet<int> _duplicateAt = new HashSet<int>();
     private Exception? _throwAfterCompletion;
     private Func<ItemErrorContext, ItemErrorAction>? _onItemErrorPolicy;
-    private readonly SynchronizedList<ItemErrorContext> _capturedErrors = new SynchronizedList<ItemErrorContext>();
+    private ConcurrentQueue<ItemErrorContext> _capturedErrors = new ConcurrentQueue<ItemErrorContext>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
@@ -293,7 +294,7 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
     /// <returns>The action to take for the failed item.</returns>
     protected override ItemErrorAction OnItemError(ItemErrorContext context)
     {
-        _capturedErrors.Add(context);
+        _capturedErrors.Enqueue(context);
 
         return _onItemErrorPolicy is not null
             ? _onItemErrorPolicy(context)
@@ -386,7 +387,7 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
     {
         token.ThrowIfCancellationRequested();
 
-        _capturedErrors.Clear();
+        Volatile.Write(ref _capturedErrors, new ConcurrentQueue<ItemErrorContext>());
     }
 
 
