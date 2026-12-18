@@ -38,7 +38,7 @@ public interface ILoadWithProgressAndCancellationAsync<in TDestination, out TPro
     /// Loads the data asynchronously.
     /// </summary>
     /// <param name="items">The items to be loaded to the destination.</param>
-    /// <param name="progress">A provider for progress updates.</param>
+    /// <param name="progress">A provider for progress updates. A run that completes reports to it at least once, even over an empty source, because the run ends with a final report.</param>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     /// <remarks>
