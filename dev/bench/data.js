@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797565337171,
+  "lastUpdate": 1797636404351,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -9036,6 +9036,114 @@ window.BENCHMARK_DATA = {
             "value": 5232322.552083333,
             "unit": "ns",
             "range": "± 19386.2217797165"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fc04cc89cf99c0c54fa87ad2d975ec46a72a07a4",
+          "message": "fix: cover the progress-timer-vs-Dispose race with Coyote and close it in the doubles (#1527)\n\n* test: prove a Coyote schedule lands inside the enumeration\n\nCloses #1459\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix: cover the progress-timer-vs-Dispose race with Coyote and close it in the doubles\n\nCloses #1458\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(concurrency): run every line of the Coyote tests in a plain dotnet test\n\nThe mid-stream assertion sat in an if (rewritten) block and the counter\nincrement in an if, so neither ran in the un-rewritten CI sweep and the\nassembly fell to 94% line coverage. The assertion is now !rewritten || count > 0\nand the counter adds 0 or 1 without branching. Also reword the comment that\nended in a semicolon so Sonar no longer reads it as commented-out code (S125,\nalert #2964).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(concurrency): cover every line of the tick-racing-dispose scenario\n\nThe progress callback only wrote its flag when a tick reached it after\nDispose, so that line never ran on a green build; it now adds 0 or 1 to a\ncounter that must stay 0. RaisableTimer.Start was never called because\nFaultyExtractor returns an injected timer as is; the scenario now starts it up\nfront, as the base CreateProgressTimer would. Together these bring the\nconcurrency test assembly back to 100% line coverage in a plain dotnet test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix: lock the progress-timer wiring against Dispose and set the sink before subscribing\n\nCoyote still found ticks reaching the progress callback after Dispose\n(CI runs 49757421719, 49777632740, 50226270553), and locally a\nNullReferenceException in the tick handler:\n\n- The _progressTimerWired check in CreateProgressTimer and the flag Dispose\n  sets were a check-then-act race: a run could read the flag, Dispose could\n  run to the end with nothing to unsubscribe, and the run then subscribed\n  the handler. Both now take one lock.\n- #1512 subscribes the handler before assigning _currentProgress, so a tick\n  from an injected timer that is already running could read a null sink.\n  The sink is now set first.\n\nLocal: Progress_timer_tick_racing_Dispose_is_race_safe failed about 1 run\nin 8 before (500 Coyote iterations each); 40/40 after.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: run every line of the #1458 test helpers so the 100% test-coverage gate passes\n\nStage 1's gate (run 50324095876) had TickAfterDisposeTests at 93.5% and\nConcurrencyTests at 99.3%. Since #1512 the doubles wrap an injected timer\nin NonOwningProgressTimer, so the base never disposes or starts it, and a\nrun created before Dispose no longer throws when enumerated:\n\n- StickyTimer and RaisableTimer are disposed by the test (using var), and\n  StickyTimer is started up front as the Concurrency scenario does.\n- The never-taken catch (ObjectDisposedException) around MoveNextAsync is\n  dropped.\n\nLocal net10.0 coverage: both test assemblies 100% line coverage.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: dispose the Coyote scenario's timer after its tasks finish, not with using\n\n`using var timer` disposed a variable the tick lambda captures, which\nInspectCode reports as AccessToDisposedClosure (code-scanning alert 3026).\nDisposing explicitly after Task.WhenAll keeps RaisableTimer.Dispose covered\nwithout the finding.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T18:23:48-05:00",
+          "tree_id": "39d0c3b5e0ee3bc9f7d4afa5e9bb58902fe65516",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/fc04cc89cf99c0c54fa87ad2d975ec46a72a07a4"
+        },
+        "date": 1797636400335,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 114094.83433024089,
+            "unit": "ns",
+            "range": "± 3234.8846673143175"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 132928.79028320312,
+            "unit": "ns",
+            "range": "± 246.43440796058528"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 11257221.822916666,
+            "unit": "ns",
+            "range": "± 140453.42178986606"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 13331633.166666666,
+            "unit": "ns",
+            "range": "± 106103.62931292728"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 35502.4472249349,
+            "unit": "ns",
+            "range": "± 693.1118232029058"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 35956.120096842445,
+            "unit": "ns",
+            "range": "± 96.9321818946327"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 3483076.6490885415,
+            "unit": "ns",
+            "range": "± 89940.07282213485"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 3543908.4153645835,
+            "unit": "ns",
+            "range": "± 9746.1361373118"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 30220.33233642578,
+            "unit": "ns",
+            "range": "± 618.1903403411713"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 30057.348958333332,
+            "unit": "ns",
+            "range": "± 401.5923332891287"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 75425.08276367188,
+            "unit": "ns",
+            "range": "± 1395.8359190480803"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2928332.5149739585,
+            "unit": "ns",
+            "range": "± 78420.82936220818"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2963503.5149739585,
+            "unit": "ns",
+            "range": "± 44842.16653123403"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 7666439.591145833,
+            "unit": "ns",
+            "range": "± 164789.70350952743"
           }
         ]
       }
