@@ -30,14 +30,7 @@ public class TickAfterDisposeTests
         var enumerator = run.GetAsyncEnumerator();
         try
         {
-            try
-            {
-                await enumerator.MoveNextAsync();
-            }
-            catch (ObjectDisposedException)
-            {
-                // Either outcome is allowed for the run itself; the tick is what is under test.
-            }
+            await enumerator.MoveNextAsync();
 
             var before = reports;
             timer.Fire();
@@ -63,7 +56,8 @@ public class TickAfterDisposeTests
     [MemberData(nameof(AllDoubles))]
     public async Task A_handler_still_attached_after_Dispose_does_not_report(string kind)
     {
-        var timer = new StickyTimer();
+        using var timer = new StickyTimer();
+        timer.Start(intervalMilliseconds: 1);
         var reports = 0;
         var progress = new CallbackProgress(() => reports++);
 

@@ -182,7 +182,7 @@ public sealed class ConcurrencyTests
     // ticks may surface anything but ObjectDisposedException.
     private static async Task TickRacingDisposeScenario()
     {
-        var timer = new RaisableTimer();
+        using var timer = new RaisableTimer();
 
         // Started up front, as the base CreateProgressTimer does; FaultyExtractor returns an
         // injected timer as it is.
