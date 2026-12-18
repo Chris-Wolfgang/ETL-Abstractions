@@ -52,7 +52,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     /// <returns>A new, fully initialised instance of <typeparamref name="TSut"/>.</returns>
     protected abstract TSut CreateSut(int itemCount);
 
-    private const int DefaultItemCount = 5;
+    private int DefaultItemCount => CreateExpectedItems().Count;
 
     /// <summary>Creates the SUT with <see cref="DefaultItemCount"/> items.</summary>
     private TSut CreateSut() => CreateSut(DefaultItemCount);
@@ -60,9 +60,17 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
 
     /// <summary>
     /// Returns the expected items that the SUT should yield when created with
-    /// <see cref="CreateSut(int)"/>. Must return at least 5 items.
+    /// <see cref="CreateSut(int)"/>. Must return at least 3 items.
     /// </summary>
     protected abstract IReadOnlyList<TItem> CreateExpectedItems();
+
+    /// <summary>
+    /// Returns the items fed to the transformer. Defaults to <see cref="CreateExpectedItems"/>, which
+    /// suits an identity transformer; override it for a transformer that changes its items (#1442).
+    /// Each source item must produce exactly one output item, in order, so that transforming this
+    /// list yields <see cref="CreateExpectedItems"/>.
+    /// </summary>
+    protected virtual IReadOnlyList<TItem> CreateSourceItems() => CreateExpectedItems();
 
 
 
@@ -94,7 +102,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var sut = CreateSut();
         var expected = CreateExpectedItems();
 
-        var actual = await sut.TransformAsync(expected.ToAsyncEnumerable()).ToListAsync().ConfigureAwait(false);
+        var actual = await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable()).ToListAsync().ConfigureAwait(false);
 
         Assert.Equal(expected, actual);
     }
@@ -115,7 +123,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var sut = CreateSut();
         var expected = CreateExpectedItems();
 
-        var actual = await sut.TransformAsync(expected.ToAsyncEnumerable(), CancellationToken.None).ToListAsync().ConfigureAwait(false);
+        var actual = await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), CancellationToken.None).ToListAsync().ConfigureAwait(false);
 
         Assert.Equal(expected, actual);
     }
@@ -139,7 +147,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
-            await foreach (var item in sut.TransformAsync(expected.ToAsyncEnumerable(), cts.Token).ConfigureAwait(false))
+            await foreach (var item in sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), cts.Token).ConfigureAwait(false))
             {
                 received.Add(item);
                 if (received.Count == 1)
@@ -167,7 +175,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     public async Task TransformAsync_with_already_cancelled_token_throws_OperationCanceledException_Async()
     {
         var sut = CreateSut();
-        var expected = CreateExpectedItems();
+        var source = CreateSourceItems().ToAsyncEnumerable();
         using var cts = new CancellationTokenSource();
 #if NET8_0_OR_GREATER
         await cts.CancelAsync().ConfigureAwait(false);
@@ -178,7 +186,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var received = new List<TItem>();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
-            await foreach (var item in sut.TransformAsync(expected.ToAsyncEnumerable(), cts.Token).ConfigureAwait(false))
+            await foreach (var item in sut.TransformAsync(source, cts.Token).ConfigureAwait(false))
             {
                 received.Add(item);
             }
@@ -223,7 +231,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var expected = CreateExpectedItems();
         var progress = new Progress<TProgress>();
 
-        var actual = await sut.TransformAsync(expected.ToAsyncEnumerable(), progress).ToListAsync().ConfigureAwait(false);
+        var actual = await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), progress).ToListAsync().ConfigureAwait(false);
 
         Assert.Equal(expected, actual);
     }
@@ -241,7 +249,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
-        await sut.TransformAsync(CreateExpectedItems().ToAsyncEnumerable(), progress).ToListAsync().ConfigureAwait(false);
+        await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), progress).ToListAsync().ConfigureAwait(false);
 
         Assert.True(callbackCount >= 1);
     }
@@ -255,7 +263,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     [Fact]
     public async Task TransformAsync_with_progress_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -300,7 +308,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var expected = CreateExpectedItems();
         var progress = new Progress<TProgress>();
 
-        var actual = await sut.TransformAsync(expected.ToAsyncEnumerable(), progress, CancellationToken.None).ToListAsync().ConfigureAwait(false);
+        var actual = await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), progress, CancellationToken.None).ToListAsync().ConfigureAwait(false);
 
         Assert.Equal(expected, actual);
     }
@@ -318,7 +326,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
-        await sut.TransformAsync(CreateExpectedItems().ToAsyncEnumerable(), progress, CancellationToken.None).ToListAsync().ConfigureAwait(false);
+        await sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), progress, CancellationToken.None).ToListAsync().ConfigureAwait(false);
 
         Assert.True(callbackCount >= 1);
     }
@@ -332,7 +340,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
     [Fact]
     public async Task TransformAsync_with_progress_and_token_and_empty_source_invokes_callback_at_least_once_Async()
     {
-        var sut = CreateSut();
+        var sut = CreateSut(0);
         var callbackCount = 0;
         var progress = new SynchronousProgress<TProgress>(_ => callbackCount++);
 
@@ -361,7 +369,7 @@ public abstract class TransformWithProgressAndCancellationAsyncContractTests<TSu
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
         {
-            await foreach (var item in sut.TransformAsync(expected.ToAsyncEnumerable(), progress, cts.Token).ConfigureAwait(false))
+            await foreach (var item in sut.TransformAsync(CreateSourceItems().ToAsyncEnumerable(), progress, cts.Token).ConfigureAwait(false))
             {
                 received.Add(item);
                 if (received.Count == 1)
