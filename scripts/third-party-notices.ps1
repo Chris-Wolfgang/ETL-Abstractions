@@ -74,11 +74,25 @@ if ($projects.Count -eq 0) {
 & dotnet tool restore | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'dotnet tool restore failed - is .config/dotnet-tools.json present?' }
 
+# Runs dotnet with stdout and stderr kept apart: stdout is parsed as JSON by the callers, and
+# one line on stderr (a host or tool notice on a successful exit) would make that text invalid.
+function Invoke-Dotnet {
+    param([string[]]$Arguments)
+    $errFile = [System.IO.Path]::GetTempFileName()
+    try {
+        $out = & dotnet @Arguments 2> $errFile
+        $exit = $LASTEXITCODE
+        $err = Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue
+    }
+    finally { Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue }
+    return @{ Exit = $exit; Out = @($out); Err = "$err".Trim() }
+}
+
 function Invoke-MsBuildEval {
     param([string]$Path, [string[]]$Arguments)
-    $out = & dotnet msbuild $Path -noLogo -p:Configuration=Release @Arguments 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "dotnet msbuild evaluation failed for $Path ($($Arguments -join ' ')): $($out -join ' ')" }
-    return $out
+    $r = Invoke-Dotnet (@('msbuild', $Path, '-noLogo', '-p:Configuration=Release') + $Arguments)
+    if ($r.Exit -ne 0) { throw "dotnet msbuild evaluation failed for $Path ($($Arguments -join ' ')): $($r.Out -join ' ') $($r.Err)" }
+    return $r.Out
 }
 
 function Get-Tfms([string]$Path) {
@@ -117,20 +131,30 @@ foreach ($proj in $projects) {
 
     $buildOnly = Get-BuildOnlyPackages $proj.FullName
 
-    $json = & dotnet nuget-license -i $proj.FullName -t `
-        -a (Join-Path $PolicyDirectory 'allowed-licenses.json') `
-        -ignore (Join-Path $PolicyDirectory 'ignored-packages.json') `
-        -mapping (Join-Path $PolicyDirectory 'url-license-mappings.json') `
-        -override (Join-Path $PolicyDirectory 'package-overrides.json') `
-        -o JsonPretty 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $level = if ($Strict) { 'error' } else { 'warning' }
-        Write-Host "::${level} file=$($proj.FullName)::nuget-license failed for $name (exit $LASTEXITCODE) - no THIRD-PARTY-NOTICES.md for this project; see the License audit workflow for the licence gate."
-        Write-Host ($json -join "`n")
+    $r = Invoke-Dotnet @('nuget-license', '-i', $proj.FullName, '-t',
+        '-a', (Join-Path $PolicyDirectory 'allowed-licenses.json'),
+        '-ignore', (Join-Path $PolicyDirectory 'ignored-packages.json'),
+        '-mapping', (Join-Path $PolicyDirectory 'url-license-mappings.json'),
+        '-override', (Join-Path $PolicyDirectory 'package-overrides.json'),
+        '-o', 'JsonPretty')
+    $level = if ($Strict) { 'error' } else { 'warning' }
+    if ($r.Exit -ne 0) {
+        Write-Host "::${level} file=$($proj.FullName)::nuget-license failed for $name (exit $($r.Exit)) - no THIRD-PARTY-NOTICES.md for this project; see the License audit workflow for the licence gate."
+        Write-Host ($r.Out -join "`n")
+        if ($r.Err) { Write-Host $r.Err }
         $failed++
         continue
     }
-    $entries = @(($json | Out-String) | ConvertFrom-Json)
+    if ($r.Err) { Write-Host "nuget-license stderr for ${name}:`n$($r.Err)" }
+    try {
+        $entries = @(($r.Out | Out-String) | ConvertFrom-Json)
+    }
+    catch {
+        Write-Host "::${level} file=$($proj.FullName)::nuget-license output for $name is not valid JSON ($($_.Exception.Message)) - no THIRD-PARTY-NOTICES.md for this project."
+        Write-Host ($r.Out -join "`n")
+        $failed++
+        continue
+    }
 
     # One row per package + license; versions differ per TFM and are merged.
     $rows = @{}

@@ -40,7 +40,13 @@ def load_current(path):
     """BDN JSON report -> {full_name: mean_ns}."""
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    return {b["FullName"]: float(b["Statistics"]["Mean"]) for b in data.get("Benchmarks", [])}
+    current = {}
+    for b in data.get("Benchmarks", []):
+        # BenchmarkDotNet writes "Statistics": null for a benchmark that failed to run.
+        if b.get("Statistics") is None:
+            raise ValueError(f"benchmark {b.get('FullName', '<unnamed>')} has no Statistics (it did not run)")
+        current[b["FullName"]] = float(b["Statistics"]["Mean"])
+    return current
 
 
 def load_baseline(path):
@@ -64,10 +70,15 @@ def main(argv):
     if len(argv) != 5:
         print(__doc__)
         return 2
-    current = load_current(argv[1])
-    baseline = load_baseline(argv[2])
-    ratio_threshold = float(argv[3])
-    floor_ns = float(argv[4])
+    try:
+        current = load_current(argv[1])
+        baseline = load_baseline(argv[2])
+        ratio_threshold = float(argv[3])
+        floor_ns = float(argv[4])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        # json.JSONDecodeError is a ValueError. Exit 2, not the regression code 1.
+        print(f"::error::Could not read the gate inputs: {type(e).__name__}: {e}")
+        return 2
 
     regressions = []
     compared = 0
