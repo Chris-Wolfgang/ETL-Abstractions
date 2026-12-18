@@ -107,6 +107,11 @@ public sealed class AllocationRegressionTests
 
         var best = double.MaxValue;
 
+        // Every attempt's raw readings go into the failure message: the best value alone
+        // cannot tell a steady per-item cost (all attempts alike) from background noise
+        // (attempts scattered), and a CI-only failure leaves nothing else to go on.
+        var readings = new List<string>(Attempts);
+
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
             var small = await Measure(run, BaseCount);
@@ -114,12 +119,14 @@ public sealed class AllocationRegressionTests
 
             var perItem = (double)(large - small) / (BaseCount * 10 - BaseCount);
             best = Math.Min(best, perItem);
+            readings.Add($"{perItem:F3} B/item (N: {small} B, 10N: {large} B)");
         }
 
         Assert.True
         (
             best < MaxBytesPerItem,
-            $"Per-item allocation {best:F3} B exceeds the {MaxBytesPerItem} B/item budget — the hot path regressed to allocating per item."
+            $"Per-item allocation {best:F3} B exceeds the {MaxBytesPerItem} B/item budget — the hot path regressed to allocating per item. "
+            + $"Attempts: {string.Join("; ", readings)}."
         );
     }
 
