@@ -66,7 +66,7 @@ public sealed class DocExample : IXunitSerializable
 /// </summary>
 public sealed class DocExampleScan
 {
-    /// <summary>Every <c>&lt;code&gt;</c> block found inside an <c>&lt;example&gt;</c>.</summary>
+    /// <summary>Every multi-line <c>&lt;code&gt;</c> block, inside an <c>&lt;example&gt;</c> or not (a <c>&lt;remarks&gt;</c> sample counts too).</summary>
     public List<DocExample> Examples { get; } = new();
 
 
@@ -172,7 +172,7 @@ public static class DocExampleSource
                         inCode = false;
                         break;
 
-                    case "<code>" when inExample:
+                    case "<code>": // inside an <example> or not (#1454): every multi-line block is compiled
                         inCode = true;
                         buffer.Clear();
                         codeStartLine = i + 2; // first code line, 1-based
@@ -181,7 +181,7 @@ public static class DocExampleSource
                     case "</code>" when inCode:
                         inCode = false;
                         scan.Examples.Add(new DocExample(relative, codeStartLine, Decode(string.Join("\n", buffer))));
-                        if (!exampleHasCode)
+                        if (inExample && !exampleHasCode)
                         {
                             exampleHasCode = true;
                             scan.ExamplesWithCodeCount++;
