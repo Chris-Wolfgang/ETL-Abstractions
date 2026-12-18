@@ -68,8 +68,9 @@ jobs:
           set -euo pipefail
           list="$RUNNER_TEMP/aot-projects.txt"
           : > "$list"
-          # Evaluated through MSBuild so a PublishAot set by Directory.Build.props (the
-          # *.Tests.Aot block) counts. A failed evaluation fails the step; it never reads as "skip".
+          # Evaluated through MSBuild so a PublishAot set anywhere MSBuild sees it counts: each
+          # *.Tests.Aot csproj sets it today, and an imported props file would count too.
+          # A failed evaluation fails the step; it never reads as "skip".
           while IFS= read -r proj; do
             if ! value=$(dotnet msbuild "$proj" -noLogo -getProperty:PublishAot 2>"$RUNNER_TEMP/msbuild-eval.err"); then
               echo "::error file=$proj::MSBuild evaluation of PublishAot failed for $proj"
@@ -177,8 +178,9 @@ jobs:
           set -euo pipefail
           list="$RUNNER_TEMP/aot-projects.txt"
           : > "$list"
-          # Evaluated through MSBuild so a PublishAot set by Directory.Build.props (the
-          # *.Tests.Aot block) counts. A failed evaluation fails the step; it never reads as "skip".
+          # Evaluated through MSBuild so a PublishAot set anywhere MSBuild sees it counts: each
+          # *.Tests.Aot csproj sets it today, and an imported props file would count too.
+          # A failed evaluation fails the step; it never reads as "skip".
           while IFS= read -r proj; do
             if ! value=$(dotnet msbuild "$proj" -noLogo -getProperty:PublishAot 2>"$RUNNER_TEMP/msbuild-eval.err"); then
               echo "::error file=$proj::MSBuild evaluation of PublishAot failed for $proj"

@@ -49,9 +49,15 @@ public sealed class AllocationRegressionTests
     [Fact]
     public async Task ExtractAsync_does_not_allocate_per_item()
     {
+        // Allocate the source arrays up front: built inside the measured window, the
+        // int[] alone reads as exactly 4 B/item and charges the test's own setup to
+        // the extractor, leaving little headroom for CI background noise.
+        var smallSource = new int[BaseCount];
+        var largeSource = new int[BaseCount * 10];
+
         await AssertZeroAllocPerItem(async count =>
         {
-            var extractor = new TestExtractor<int>(new int[count]);
+            var extractor = new TestExtractor<int>(count == BaseCount ? smallSource : largeSource);
             var seen = 0;
             await foreach (var _ in extractor.ExtractAsync())
             {
