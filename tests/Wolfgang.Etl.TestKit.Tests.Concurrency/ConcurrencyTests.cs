@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Coyote;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.SystematicTesting;
+using Wolfgang.Etl.Abstractions;
 using Xunit;
 
 namespace Wolfgang.Etl.TestKit.Tests.Concurrency;
@@ -36,6 +37,12 @@ public sealed class ConcurrencyTests
     // enumeration rather than only before or after it (#1459).
     private static int _midStreamOutcomes;
 
+    // True while the current thread is inside a RaisableTimer.RaiseElapsed that began after
+    // Dispose had returned, so the progress callback can tell such a tick's report from the
+    // run's own final report and from a tick that was already in flight.
+    [ThreadStatic]
+    private static bool _tickStartedAfterDispose;
+
     [Fact]
     public void Cancellation_during_enumeration_is_race_safe()
     {
@@ -48,6 +55,14 @@ public sealed class ConcurrencyTests
     public void Dispose_racing_enumeration_is_race_safe()
     {
         RunSystematic(DisposeDuringEnumerationScenario);
+    }
+
+
+
+    [Fact]
+    public void Progress_timer_tick_racing_Dispose_is_race_safe()
+    {
+        RunSystematic(TickRacingDisposeScenario, requireMidStream: false);
     }
 
 
@@ -161,6 +176,79 @@ public sealed class ConcurrencyTests
 
 
 
+    // An injected progress timer ticking while the extractor is disposed mid-run (#1458): the
+    // race the project's csproj names. Dispose unsubscribes the tick handler, so once Dispose
+    // has returned a tick that starts must not reach the progress callback; and neither the run nor the
+    // ticks may surface anything but ObjectDisposedException.
+    private static async Task TickRacingDisposeScenario()
+    {
+        var timer = new RaisableTimer();
+
+        // Started up front, as the base CreateProgressTimer does; FaultyExtractor returns an
+        // injected timer as it is.
+        timer.Start(intervalMilliseconds: 1);
+        var extractor = new TimerInjectedExtractor(Enumerable.Range(0, ItemCount), timer);
+        var disposed = new StrongBox<bool>();
+        var reportsAfterDispose = new StrongBox<int>();
+        var progress = new CallbackProgress
+        (
+            () => Interlocked.Add(ref reportsAfterDispose.Value, _tickStartedAfterDispose ? 1 : 0)
+        );
+
+        var enumerate = Task.Run(() => DrainAsync(() => extractor.ExtractAsync(progress)));
+        var tick = Task.Run
+        (
+            async () =>
+            {
+                for (var i = 0; i < 3; i++)
+                {
+                    // A tick already in flight when Dispose runs may still finish its report (the
+                    // event invocation list was read first); only a tick that starts after
+                    // Dispose returned must find no handler.
+                    _tickStartedAfterDispose = Volatile.Read(ref disposed.Value);
+                    try
+                    {
+                        timer.RaiseElapsed();
+                    }
+                    finally
+                    {
+                        _tickStartedAfterDispose = false;
+                    }
+
+                    await Task.Yield();
+                }
+            }
+        );
+        var dispose = Task.Run
+        (
+            () =>
+            {
+                extractor.Dispose();
+                Volatile.Write(ref disposed.Value, true);
+            }
+        );
+
+        await Task.WhenAll(enumerate, tick, dispose);
+
+        // Disposed only once every task that captured it has finished.
+        timer.Dispose();
+
+        var fault = (await enumerate).Fault;
+        Specification.Assert
+        (
+            fault is null or ObjectDisposedException,
+            "Dispose racing a progress-timer tick surfaced an unexpected exception: {0}",
+            fault
+        );
+        Specification.Assert
+        (
+            Volatile.Read(ref reportsAfterDispose.Value) == 0,
+            "A progress-timer tick reached the progress callback after Dispose had returned."
+        );
+    }
+
+
+
     // Starts and enumerates to the end, returning how many items were seen and
     // what ended the enumeration (ExtractAsync itself throws when the extractor
     // is already disposed, so the call happens inside the try), so the scenarios never branch on which side of
@@ -213,7 +301,7 @@ public sealed class ConcurrencyTests
 
 
 
-    private static void RunSystematic(Func<Task> scenario)
+    private static void RunSystematic(Func<Task> scenario, bool requireMidStream = true)
     {
         Interlocked.Exchange(ref _midStreamOutcomes, 0);
 
@@ -238,8 +326,52 @@ public sealed class ConcurrencyTests
         // un-rewritten fuzzing run cannot promise a mid-stream schedule, so it passes the check.
         Assert.True
         (
-            !rewritten || Volatile.Read(ref _midStreamOutcomes) > 0,
+            !rewritten || !requireMidStream || Volatile.Read(ref _midStreamOutcomes) > 0,
             "No explored schedule ended mid-stream; the race never reached inside the enumeration."
         );
+    }
+
+
+    // An IProgressTimer whose ticks the scenario raises itself.
+    private sealed class RaisableTimer : IProgressTimer
+    {
+        public event Action? Elapsed;
+
+        public void Start(int intervalMilliseconds)
+        {
+        }
+
+        public void StopTimer()
+        {
+        }
+
+        public void RaiseElapsed() => Elapsed?.Invoke();
+
+        public void Dispose()
+        {
+        }
+    }
+
+
+
+    // FaultyExtractor with an injected timer, through its protected test constructor: the
+    // double whose Elapsed wiring and Dispose unsubscription #1458 names.
+    private sealed class TimerInjectedExtractor : FaultyExtractor<int>
+    {
+        public TimerInjectedExtractor(IEnumerable<int> items, IProgressTimer timer)
+            : base(items, timer)
+        {
+        }
+    }
+
+
+
+    private sealed class CallbackProgress : IProgress<Report>
+    {
+        private readonly Action _onReport;
+
+        public CallbackProgress(Action onReport) => _onReport = onReport;
+
+        public void Report(Report value) => _onReport();
     }
 }
