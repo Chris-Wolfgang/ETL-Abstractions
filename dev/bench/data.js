@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797548938629,
+  "lastUpdate": 1797561191703,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -8820,6 +8820,114 @@ window.BENCHMARK_DATA = {
             "value": 5343785.8125,
             "unit": "ns",
             "range": "± 28865.188083786423"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "75594f0bcae121107df22f66f186eb3b3b0c8be3",
+          "message": "docs: say the version picker lists \"latest\" on /versions/latest/ (#1545)\n\nDOCFX-VERSION-PICKER.md said the \"latest\" alias is always filtered out\nof the dropdown and gave the script as ~160 lines. version-picker.js:104\nkeeps \"latest\" when the reader is on /versions/latest/, and the file is\n188 lines. State the exception and why it exists, drop the line count,\nand fix the two fallback descriptions that inherited the simplification.\n\nCloses #1473\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T21:25:00-05:00",
+          "tree_id": "66a785e183464b92bad98a1bcfe6b8e5f0127a1c",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/75594f0bcae121107df22f66f186eb3b3b0c8be3"
+        },
+        "date": 1797561187502,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 89808.14296468098,
+            "unit": "ns",
+            "range": "± 678.2560563494877"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 112201.19368489583,
+            "unit": "ns",
+            "range": "± 988.3499364359735"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 8938266.791666666,
+            "unit": "ns",
+            "range": "± 20293.60559511015"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 11425775.140625,
+            "unit": "ns",
+            "range": "± 38412.56680805706"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 26978.25439453125,
+            "unit": "ns",
+            "range": "± 115.06701531522836"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 25691.456115722656,
+            "unit": "ns",
+            "range": "± 92.87515388436472"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 2495063.27734375,
+            "unit": "ns",
+            "range": "± 5181.865805712148"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 2525392.15234375,
+            "unit": "ns",
+            "range": "± 10830.832711180386"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 25411.043095906574,
+            "unit": "ns",
+            "range": "± 95.54313873748195"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 25208.32521057129,
+            "unit": "ns",
+            "range": "± 130.98885648263914"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 54224.98163859049,
+            "unit": "ns",
+            "range": "± 204.23474172608132"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2488486.4817708335,
+            "unit": "ns",
+            "range": "± 3745.4599257697414"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2497251.7434895835,
+            "unit": "ns",
+            "range": "± 5558.952609175451"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 5298724.888020833,
+            "unit": "ns",
+            "range": "± 2064.433435578017"
           }
         ]
       }
