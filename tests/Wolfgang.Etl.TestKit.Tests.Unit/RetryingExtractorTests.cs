@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -91,5 +92,32 @@ public class RetryingExtractorTests
         );
 
         Assert.Equal(3, sut.AttemptCount);
+    }
+
+
+    [Fact]
+    public async Task Cancelling_while_enumerating_the_buffered_items_stops_the_enumeration()
+    {
+        // #1446: the worker finishes into a buffer before the first item is yielded, so the
+        // replay of that buffer must observe the token.
+        using var cts = new CancellationTokenSource();
+        var sut = new RetryingExtractor<int>(new[] { 1, 2, 3, 4, 5 }, failFirstAttempts: 0, maxAttempts: 1);
+        var seen = new List<int>();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            await foreach (var item in sut.ExtractAsync(cts.Token))
+            {
+                seen.Add(item);
+                if (item == 2)
+                {
+#pragma warning disable CA1849, VSTHRD103 // Cancel() runs synchronously mid-enumeration; CancelAsync is net8.0+ only.
+                    cts.Cancel();
+#pragma warning restore CA1849, VSTHRD103
+                }
+            }
+        });
+
+        Assert.Equal(new[] { 1, 2 }, seen);
     }
 }
