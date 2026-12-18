@@ -11,9 +11,10 @@
     xUnit v3's in-process console runner makes this project its own executable (no
     Microsoft.NET.Test.Sdk), and with PublishAot that executable is a native binary.
 
-    Excluded: the files that derive from the Wolfgang.Etl.TestKit.Xunit contract bases. TestKit.Xunit
-    is built on xUnit v2, which cannot load beside xUnit v3 in one assembly; those files keep running
-    under the JIT in Tests.Unit.
+    No Tests.Unit file derives from a Wolfgang.Etl.TestKit.Xunit contract base, so every one is linked.
+    TestKit.Xunit itself cannot be referenced (it is built on xUnit v2, which cannot load beside xUnit v3
+    in one assembly), so the two xunit-free helpers the tests use from it, ManualProgressTimer and
+    SynchronousProgress, are linked from its source instead.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -48,9 +49,15 @@
     <ProjectReference Include="..\..\src\Wolfgang.Etl.TestKit\Wolfgang.Etl.TestKit.csproj" />
   </ItemGroup>
 
+  <!-- The xunit-free TestKit.Xunit helpers the linked tests use (see the header comment). -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Wolfgang.Etl.TestKit.Xunit\ManualProgressTimer.cs" Link="TestKitXunit\ManualProgressTimer.cs" />
+    <Compile Include="..\..\src\Wolfgang.Etl.TestKit.Xunit\SynchronousProgress.cs" Link="TestKitXunit\SynchronousProgress.cs" />
+  </ItemGroup>
+
   <!-- The unit tests themselves, linked from the 2.x project. -->
   <ItemGroup>
-    <Compile Include="..\Wolfgang.Etl.TestKit.Tests.Unit\**\*.cs" Exclude="..\Wolfgang.Etl.TestKit.Tests.Unit\obj\**;..\Wolfgang.Etl.TestKit.Tests.Unit\bin\**;..\Wolfgang.Etl.TestKit.Tests.Unit\FaultyExtractorMutationTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\FaultyExtractorTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\FaultyLoaderMutationTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\FaultyLoaderTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\FaultyTransformerMutationTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\FaultyTransformerTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\TestExtractorMutationTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\TestExtractorTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\TestLoaderMutationTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\TestLoaderTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\TestTransformerMutationTests.cs;..\Wolfgang.Etl.TestKit.Tests.Unit\TestTransformerTests.cs" Link="Unit\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\Wolfgang.Etl.TestKit.Tests.Unit\**\*.cs" Exclude="..\Wolfgang.Etl.TestKit.Tests.Unit\obj\**;..\Wolfgang.Etl.TestKit.Tests.Unit\bin\**" Link="Unit\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

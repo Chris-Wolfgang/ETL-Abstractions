@@ -40,8 +40,8 @@ namespace Wolfgang.Etl.TestKit.Xunit;
 /// </para>
 /// <para>
 /// <b>Framework support.</b> <c>GC.GetTotalAllocatedBytes</c> exists on
-/// .NET 6.0+ (net-core-app 3.0 / netstandard 2.1) only. On the kit's older target frameworks
-/// (net462 / netstandard2.0) the budget test skips (passes without measuring).
+/// .NET Core 3.0+ and .NET 5.0+, so the package's <c>net5.0</c> and later builds measure. Its <c>net462</c>, <c>net481</c> and <c>netstandard2.0</c> builds cannot,
+/// and there the budget test is reported as skipped. That includes a .NET Framework test project and a <c>netcoreapp3.1</c> test project, which resolves the <c>netstandard2.0</c> build (#1447).
 /// </para>
 /// </remarks>
 /// <example>
@@ -116,22 +116,32 @@ public abstract class AllocationBudgetContractTests<TSut>
 
     /// <summary>
     /// Verifies that the SUT's hot path stays within <see cref="MaxBytesPerItem"/> of marginal
-    /// allocation per item. Skips (passes) on target frameworks without
+    /// allocation per item. Reported as skipped on target frameworks without
     /// <c>GC.GetTotalAllocatedBytes</c>.
     /// </summary>
+#if NET5_0_OR_GREATER
     [Fact]
-    public Task Hot_path_stays_within_the_allocation_budget_Async()
+    public async Task Hot_path_stays_within_the_allocation_budget_Async()
     {
-#if NET6_0_OR_GREATER
-        return RunBudgetAsync();
-#else
-        // GC.GetTotalAllocatedBytes is net6.0+ (netcoreapp3.0 / netstandard2.1) only; skip here.
-        return Task.CompletedTask;
-#endif
-    }
+        var best = await MeasureBestBytesPerItemAsync().ConfigureAwait(false);
 
-#if NET6_0_OR_GREATER
-    private async Task RunBudgetAsync()
+        Assert.True
+        (
+            best <= MaxBytesPerItem,
+            $"Marginal allocation {best:F3} B/item exceeds the {MaxBytesPerItem} B/item budget — the hot path allocates per item."
+        );
+    }
+#else
+    // GC.GetTotalAllocatedBytes is not in net462 / net481 / netstandard2.0, so the
+    // budget cannot be measured there: report the test as skipped, not as a pass.
+    [Fact(Skip = "GC.GetTotalAllocatedBytes is not available on this target framework.")]
+    public Task Hot_path_stays_within_the_allocation_budget_Async() => Task.CompletedTask;
+#endif
+
+#if NET5_0_OR_GREATER
+    // The lowest marginal allocation per item across Attempts measurements, which sheds
+    // transient background-allocation noise.
+    private async Task<double> MeasureBestBytesPerItemAsync()
     {
         // Warm up so JIT / first-run allocations do not land in the measurement window.
         _ = await MeasureAsync(BaseItemCount).ConfigureAwait(false);
@@ -148,11 +158,7 @@ public abstract class AllocationBudgetContractTests<TSut>
             best = Math.Min(best, perItem);
         }
 
-        Assert.True
-        (
-            best <= MaxBytesPerItem,
-            $"Marginal allocation {best:F3} B/item exceeds the {MaxBytesPerItem} B/item budget — the hot path allocates per item."
-        );
+        return best;
     }
 
     // Creates a fresh SUT (its construction cost is excluded from the reading), settles the GC,

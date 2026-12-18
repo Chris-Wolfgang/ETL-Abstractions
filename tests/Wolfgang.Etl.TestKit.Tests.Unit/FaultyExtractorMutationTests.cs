@@ -55,9 +55,9 @@ public class FaultyExtractorMutationTests
     [Fact]
     public async Task ExtractAsync_when_policy_returns_Abort_does_not_count_the_failing_item()
     {
-        // With a policy present and an Abort decision, the throw fires BEFORE the fail-fast
-        // IncrementCurrentItemCount. Removing that throw would fall through to the counting
-        // path, so the count would be one higher.
+        // With a policy present and an Abort decision, HandleInjectedFault throws before the
+        // item reaches IncrementCurrentItemCount, so the failing item is never counted (the same
+        // holds with no policy, see AbortingFaultCountTests): 2 items counted, not 3.
         var sut = new FaultyExtractor<int>(new[] { 1, 2, 3, 4, 5 })
             .ThrowAt(2, new IOException("fatal"))
             .HandleErrorsWith(_ => ItemErrorAction.Abort);
