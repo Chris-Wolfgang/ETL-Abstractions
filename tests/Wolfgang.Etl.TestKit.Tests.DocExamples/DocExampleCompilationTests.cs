@@ -42,6 +42,21 @@ public sealed class DocExampleCompilationTests
         "CS0305", // wrong number of type arguments on an undefined generic placeholder
     };
 
+    // A placeholder error is tolerated only when the name that failed to resolve is a
+    // placeholder (#1456): a camelCase local or member (`items`, `db`, `extractor`), a
+    // `My*` type, a `TXxx` type parameter, or one of the illustrative names below. Any
+    // other PascalCase name (`TestExtractorRenamed`, a removed library type) is rot.
+    private static readonly HashSet<string> PlaceholderNames = new(StringComparer.Ordinal)
+    {
+        "OrderRecord",
+        "GetTestData",
+        "GetReEnumerableTestData",
+        "SourceWithOneBadRow",
+        "CreateSourceItems",
+        "CountRowsAsync",
+        "Verify",
+    };
+
     // Errors that cascade from an undefined placeholder: once a lambda parameter
     // or argument has an error type (because its type is a placeholder), overload
     // resolution and type inference can no longer succeed. Tolerated ONLY when the
@@ -196,6 +211,31 @@ public sealed class DocExampleCompilationTests
 
 
 
+    [Fact]
+    public void CheckExample_when_the_snippet_names_a_library_type_that_does_not_exist_records_a_failure()
+    {
+        var failures = new List<string>();
+
+        CheckExample(failures, "Example.cs", 7, "var e = new TestExtractorRenamed<int>(new[] { 1 });");
+
+        var failure = Assert.Single(failures);
+        Assert.Contains("CS0246", failure, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public void CheckExample_when_the_snippet_uses_only_placeholder_names_records_no_failure()
+    {
+        var failures = new List<string>();
+
+        CheckExample(failures, "Example.cs", 7, "var e = new MyExtractor(items); var r = new MyRecord();");
+
+        Assert.Empty(failures);
+    }
+
+
+
     // Records a formatted failure when the snippet is rot in every context it could belong to.
     private static void CheckExample(List<string> failures, string file, int line, string code)
     {
@@ -270,14 +310,34 @@ public sealed class DocExampleCompilationTests
             .Where(d => d.Severity == DiagnosticSeverity.Error)
             .ToList();
 
-        var hasPlaceholder = errors.Any(d => PlaceholderErrorCodes.Contains(d.Id));
+        var text = tree.GetText();
+        bool IsToleratedPlaceholder(Diagnostic d) =>
+            PlaceholderErrorCodes.Contains(d.Id)
+            && IsPlaceholderName(text.ToString(d.Location.SourceSpan));
+
+        var hasPlaceholder = errors.Any(IsToleratedPlaceholder);
 
         return errors
-            .Where(d => !PlaceholderErrorCodes.Contains(d.Id)
+            .Where(d => !IsToleratedPlaceholder(d)
                      && !StructuralArtifactCodes.Contains(d.Id)
                      && !(hasPlaceholder && PlaceholderCascadeCodes.Contains(d.Id)))
             .ToList();
     }
+
+    // True when an unresolved name is an illustrative placeholder rather than a library symbol.
+    private static bool IsPlaceholderName(string span)
+    {
+        var generic = span.IndexOf('<', StringComparison.Ordinal);
+        var name = (generic >= 0 ? span.Substring(0, generic) : span).Trim();
+
+        return name.Length > 0
+            && (char.IsLower(name[0])
+                || name.StartsWith("My", StringComparison.Ordinal)
+                || (name.Length > 1 && name[0] == 'T' && char.IsUpper(name[1]))
+                || PlaceholderNames.Contains(name));
+    }
+
+
 
     private static IReadOnlyList<MetadataReference> ReferenceAssemblies()
     {
