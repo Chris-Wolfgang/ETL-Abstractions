@@ -19,15 +19,19 @@
     -RequestAutofix asks GitHub for a Copilot Autofix on the listed code-scanning alerts (needs
     security-events: write) and records the outcome on the alert's issue.
 
-    A 403 on any alert listing is reported as a notice and that alert kind is skipped for the run —
-    nothing is closed on the strength of a listing that failed, and the weekly summary is never closed
-    (and is marked incomplete) while a kind is unavailable.
+    A listing that fails skips that alert kind for the run — nothing is closed on the strength of a
+    listing that failed, and the weekly summary is never closed (and is marked incomplete) while a kind
+    is unavailable. Only the expected cases are a notice: a 403 on the default token (it cannot read that
+    kind) and a 404 (feature not enabled). Any other failure — a 403 on SECURITY_ALERTS_TOKEN, a 401
+    (expired token), a 5xx, no response — is an error and counts towards exit code 1, after the kinds
+    that did list have been processed.
 
     Tokens: GH_TOKEN (GITHUB_TOKEN in Actions) is used for everything except the secret-scanning and
     Dependabot listings, which use SECURITY_ALERTS_TOKEN when set (fine-grained PAT: Secret scanning alerts
     read + Dependabot alerts read + Metadata read). GITHUB_TOKEN cannot read secret-scanning alerts even with
     security-events: read; Dependabot readability varies by account, so both are routed through the PAT.
-    Exit code is 1 if any issue create/close/comment failed, so a broken run is visible.
+    Exit code is 1 if any issue create/close/comment or an alert listing failed (other than the expected
+    403/404 above), so a broken run is visible.
 .PARAMETER Repository
     owner/name. Defaults to GITHUB_REPOSITORY.
 .PARAMETER WeeklySummary
@@ -128,9 +132,20 @@ function Get-Alerts
                 else { "token lacks permission — set a SECURITY_ALERTS_TOKEN repository secret (fine-grained PAT with '${perm}: Read-only')" }
             }
             404 { 'feature not enabled or no analyses yet' }
+            0 { 'no HTTP response (gh failed before or without one)' }
             default { "HTTP $($r.status)" }
         }
-        Write-Host "::notice::$Kind alerts skipped: $hint"
+        # A 403 on the default token and a 404 are expected states of the repository; anything else
+        # (a denied or expired SECURITY_ALERTS_TOKEN, 5xx, no response) means alerts went unread.
+        if (($r.status -eq 403 -and -not $token) -or $r.status -eq 404)
+        {
+            Write-Host "::notice::$Kind alerts skipped: $hint"
+        }
+        else
+        {
+            Write-Host "::error::$Kind alerts could not be listed: $hint"
+            $script:failures++
+        }
         return $null
     }
     $list = @($r.data)

@@ -687,6 +687,11 @@ public class TestExtractor<T> : ExtractorBase<T, Report>
     // ExtractorBase overrides
     // ------------------------------------------------------------------
 
+    // The current run's progress sink, read by the Elapsed handler that is wired once (#1444).
+    private IProgress<Report>? _currentProgress;
+
+
+
     /// <inheritdoc/>
     protected override IProgressTimer CreateProgressTimer(IProgress<Report> progress)
     {
@@ -704,13 +709,17 @@ public class TestExtractor<T> : ExtractorBase<T, Report>
                 // attached to the caller's timer, so the handler checks before reporting (#1458).
                 if (_elapsedHandler is not null)
                 {
-                    progress.Report(CreateProgressReport());
+                    _currentProgress!.Report(CreateProgressReport());
                 }
             };
             _progressTimer.Elapsed += _elapsedHandler;
         }
 
-        return _progressTimer;
+        // The handler is wired once but reads the current run's sink, and the wrapper keeps the
+        // base from disposing the caller's timer at the end of the run, so the double can be
+        // run again with the same injected timer (#1444).
+        _currentProgress = progress;
+        return new NonOwningProgressTimer(_progressTimer);
     }
 
 

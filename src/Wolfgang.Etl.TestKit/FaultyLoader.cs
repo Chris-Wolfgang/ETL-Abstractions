@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,15 +52,16 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
     // ------------------------------------------------------------------
 
     private readonly bool _collectItems;
-    private readonly List<T> _buffer = new List<T>();
+    private ConcurrentQueue<T> _buffer = new ConcurrentQueue<T>();
     private readonly Dictionary<int, Exception> _throwAt = new Dictionary<int, Exception>();
     private readonly HashSet<int> _duplicateAt = new HashSet<int>();
     private Exception? _throwAfterCompletion;
     private Func<ItemErrorContext, ItemErrorAction>? _onItemErrorPolicy;
-    private readonly List<ItemErrorContext> _capturedErrors = new List<ItemErrorContext>();
+    private ConcurrentQueue<ItemErrorContext> _capturedErrors = new ConcurrentQueue<ItemErrorContext>();
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
+    private IProgress<Report>? _currentProgress;
 
 
 
@@ -332,7 +334,7 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
     /// <returns>The action to take for the failed item.</returns>
     protected override ItemErrorAction OnItemError(ItemErrorContext context)
     {
-        _capturedErrors.Add(context);
+        _capturedErrors.Enqueue(context);
 
         return _onItemErrorPolicy is not null
             ? _onItemErrorPolicy(context)
@@ -356,7 +358,7 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
     private bool HandleInjectedFault(int index, Exception exception)
     {
         if (HasErrorPolicy
-            && HandleItemError(new ItemErrorContext(index + 1, exception)) == ItemErrorAction.Skip)
+            && HandleItemError(new ItemErrorContext((long)SkipItemCount + index + 1, exception)) == ItemErrorAction.Skip)
         {
             return true;
         }
@@ -381,13 +383,17 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
                 // attached to the caller's timer, so the handler checks before reporting (#1458).
                 if (_elapsedHandler is not null)
                 {
-                    progress.Report(CreateProgressReport());
+                    _currentProgress!.Report(CreateProgressReport());
                 }
             };
             _progressTimer.Elapsed += _elapsedHandler;
         }
 
-        return _progressTimer;
+        // The handler is wired once but reads the current run's sink, and the wrapper keeps the
+        // base from disposing the caller's timer at the end of the run, so the double can be
+        // run again with the same injected timer (#1444).
+        _currentProgress = progress;
+        return new NonOwningProgressTimer(_progressTimer);
     }
 
 
@@ -430,8 +436,8 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
     {
         token.ThrowIfCancellationRequested();
 
-        _buffer.Clear();
-        _capturedErrors.Clear();
+        Volatile.Write(ref _buffer, new ConcurrentQueue<T>());
+        Volatile.Write(ref _capturedErrors, new ConcurrentQueue<ItemErrorContext>());
     }
 
 
@@ -470,7 +476,7 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
 
                 if (_collectItems)
                 {
-                    _buffer.Add(item);
+                    _buffer.Enqueue(item);
                 }
 
                 if (_duplicateAt.Contains(index) && CurrentItemCount < MaximumItemCount)
@@ -479,7 +485,7 @@ public class FaultyLoader<T> : LoaderBase<T, Report>
 
                     if (_collectItems)
                     {
-                        _buffer.Add(item);
+                        _buffer.Enqueue(item);
                     }
                 }
 
