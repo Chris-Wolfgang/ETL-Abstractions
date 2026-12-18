@@ -37,8 +37,9 @@ internal class Program
         // Best practice is to only use one progress reporter per ETL process. Using multiple progress reporters
         // can lead to confusion and inconsistent reporting. This example passes the progress reporter to
         // the extractor, but you could also pass it to the transformer or loader depending on your needs.
-        // The transformer and loader stop by throwing when cancellation is requested (the extractor
-        // stops gracefully), so a cancelled run surfaces here as an OperationCanceledException.
+        // Only the transformer stops by throwing when cancellation is requested (the extractor and the
+        // loader stop gracefully), so a cancelled run can surface here as an OperationCanceledException.
+        // If the extractor sees the cancellation first, the run just ends early without one.
         try
         {
             var sourceItems = extractor.ExtractAsync(progress, token);

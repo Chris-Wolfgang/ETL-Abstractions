@@ -43,6 +43,7 @@ public class TestTransformer<T> : TransformerBase<T, T, Report>
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
+    private IProgress<Report>? _currentProgress;
 
 
 
@@ -120,11 +121,15 @@ public class TestTransformer<T> : TransformerBase<T, T, Report>
         if (!_progressTimerWired)
         {
             _progressTimerWired = true;
-            _elapsedHandler = () => progress.Report(CreateProgressReport());
+            _elapsedHandler = () => _currentProgress!.Report(CreateProgressReport());
             _progressTimer.Elapsed += _elapsedHandler;
         }
 
-        return _progressTimer;
+        // The handler is wired once but reads the current run's sink, and the wrapper keeps the
+        // base from disposing the caller's timer at the end of the run, so the double can be
+        // run again with the same injected timer (#1444).
+        _currentProgress = progress;
+        return new NonOwningProgressTimer(_progressTimer);
     }
 
 
