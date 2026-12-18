@@ -122,36 +122,51 @@ internal class IntToStringTransformer : ITransformWithProgressAndCancellationAsy
 
         Console.WriteLine($"{ConsoleColors.Green}Transforming{ConsoleColors.Reset} integers to strings asynchronously...\n");
 
-        var count = 0;
-        using var timer = new Timer
+        // A box, not a local: the timer callback and the loop then share one object and no captured
+        // local is written from two scopes.
+        var count = new StrongBox<int>();
+        var timer = new Timer
         (
-            _ => progress?.Report(new EtlProgress(Volatile.Read(ref count))),
+            _ => progress?.Report(new EtlProgress(Volatile.Read(ref count.Value))),
             state: null,
             TimeSpan.Zero,
             TimeSpan.FromMilliseconds(_progressInterval) // Use the configured progress interval
         );
 
-
-        await foreach (var item in items.WithCancellation(token))
+        try
         {
-            // You can either throw an exception if cancellation is requested 
-            // token.ThrowIfCancellationRequested();
-
-            // or gracefully handle it.
-            if (token.IsCancellationRequested)
+            await foreach (var item in items.WithCancellation(token))
             {
-                Console.WriteLine($"{ConsoleColors.Red}Transformation cancelled{ConsoleColors.Reset}.");
-                yield break;
+                // You can either throw an exception if cancellation is requested 
+                // by calling token.ThrowIfCancellationRequested() at this point,
+
+                // or gracefully handle it.
+                if (token.IsCancellationRequested)
+                {
+                    Console.WriteLine($"{ConsoleColors.Red}Transformation cancelled{ConsoleColors.Reset}.");
+                    yield break;
+                }
+
+                Console.WriteLine($"Transforming integer {item} to string.");
+                await Task.Delay(50, CancellationToken.None); // Simulate some delay for transformation
+                yield return item.ToString();
+                Interlocked.Increment(ref count.Value);
+
             }
-
-            Console.WriteLine($"Transforming integer {item} to string.");
-            await Task.Delay(50, CancellationToken.None); // Simulate some delay for transformation
-            yield return item.ToString();
-            count = Interlocked.Increment(ref count);
-
+        }
+        finally
+        {
+            // Stop the timer and wait for any in-flight callback before the final report, so no
+            // periodic report can arrive after it. Dispose() alone does not wait for callbacks.
+            timer.Change(Timeout.Infinite, Timeout.Infinite);
+            using (var done = new ManualResetEvent(initialState: false))
+            {
+                timer.Dispose(done);
+                done.WaitOne();
+            }
         }
 
-        progress?.Report(new EtlProgress(Volatile.Read(ref count))); // Report final count
+        progress?.Report(new EtlProgress(Volatile.Read(ref count.Value))); // Report final count
 
         Console.WriteLine($"{ConsoleColors.Green}Transformation{ConsoleColors.Reset} completed.\n");
     }

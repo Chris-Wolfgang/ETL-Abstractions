@@ -19,9 +19,15 @@ downstream `.NET` repo in the fleet.
 | `/<repo>/versions/latest/` (or any version) | Real DocFX docs render. The header shows a `<select>` between the app title and the theme toggle, populated from `versions.json` and pre-selecting whichever version the current URL is under. |
 | Pick a different version in the dropdown | Browser navigates to `/<repo>/versions/<picked>/` |
 
-The "latest" alias is filtered out of the dropdown (redundant — the
-highest-numbered `v*` row already represents latest); `versions.json`
-still includes it so external links / scripts can resolve it.
+The "latest" alias is hidden from the dropdown on every page except
+`/<repo>/versions/latest/` (elsewhere it is redundant — the
+highest-numbered `v*` row already represents latest). On
+`/versions/latest/` it is listed and pre-selected: without it the browser
+would pre-select the top `v*` row, and picking that same row fires no
+`change` event, so the reader could not navigate to the concrete-version
+URL (see the comment above the filter in `version-picker.js`).
+`versions.json` always includes it so external links / scripts can
+resolve it.
 
 ---
 
@@ -29,7 +35,7 @@ still includes it so external links / scripts can resolve it.
 
 ### 1. `docfx_project/public/version-picker.js`
 
-Browser-side picker (~160 lines). On `DOMContentLoaded`:
+Browser-side picker. On `DOMContentLoaded`:
 
 - Detects whether the host is `*.github.io` and computes the repo
   prefix accordingly — same file works on github.io, on
@@ -47,8 +53,9 @@ Browser-side picker (~160 lines). On `DOMContentLoaded`:
   `/versions/<v>/` rather than `/<repo>/versions/<v>/`.
 
 Falls back silently (no broken page, no empty dropdown) if
-`versions.json` is missing, malformed, or contains only a `latest`
-alias after filtering.
+`versions.json` is missing, malformed, or leaves no entry after
+filtering (for example only a `latest` alias, viewed from a page other
+than `/versions/latest/`).
 
 ### 2. `docfx_project/docfx.json`
 
@@ -231,7 +238,7 @@ because we're not on github.io).
 |---|---|---|
 | Dropdown missing entirely | `version-picker.js` not loaded on the page | DevTools → Network. The page should fetch `/<repo>/public/version-picker.js`. If 404, check `docfx.json` `resource.files` includes `public/**`. |
 | Dropdown shows wrong selection | `currentVersion` derivation in the JS didn't find a `/versions/<v>/` segment in the URL | DevTools → Console — log `window.location.pathname` and re-derive |
-| Dropdown empty | `versions.json` fetch failed or returned an array without any non-"latest" entries | DevTools → Network. The page should fetch `/<repo>/versions.json` (or `/versions.json` on localhost) and get a JSON array with `version`+`url` entries. |
+| Dropdown empty | `versions.json` fetch failed or returned an array with no entry left after filtering (only a "latest" entry, viewed from a page other than `/versions/latest/`) | DevTools → Network. The page should fetch `/<repo>/versions.json` (or `/versions.json` on localhost) and get a JSON array with `version`+`url` entries. |
 | Popup text invisible (light-on-light or dark-on-dark) | `color-scheme: light dark` missing or Bootstrap CSS vars not loaded | Verify `version-picker.js` is the current version |
 | Picker appears as sibling of `<header>` instead of inside it | Anchor fallback selected `header` with the wrong insertion mode | Verify the anchors table has `['header', 'append']` (not `'before'`) |
 | Root `/` shows old "Select a documentation version" landing page | The inline-HTML refactor hasn't deployed yet | In `docfx.yaml`, look inside the `Deploy docs to GitHub Pages` step for the `Generated root index.html (meta-refresh → versions/latest/).` log line. In `build-all-versions.yaml`, look at the distinct step named `Generate root index.html (meta-refresh → versions/latest/)`. |

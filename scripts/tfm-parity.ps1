@@ -58,11 +58,19 @@ param([switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
 $projectFilter = @('*.csproj', '*.vbproj', '*.fsproj')
 
+# stdout and stderr are kept apart: callers parse stdout as JSON, and one line on stderr
+# (a host notice on a successful exit) would make that text invalid.
 function Invoke-MsBuildEval {
     param([string]$Project, [string[]]$Arguments)
-    $out = & dotnet msbuild $Project -noLogo -p:Configuration=Release @Arguments 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "dotnet msbuild evaluation failed for $Project ($($Arguments -join ' ')): $($out -join ' ')"
+    $errFile = [System.IO.Path]::GetTempFileName()
+    try {
+        $out = & dotnet msbuild $Project -noLogo -p:Configuration=Release @Arguments 2> $errFile
+        $exit = $LASTEXITCODE
+        $err = "$(Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue)".Trim()
+    }
+    finally { Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue }
+    if ($exit -ne 0) {
+        throw "dotnet msbuild evaluation failed for $Project ($($Arguments -join ' ')): $($out -join ' ') $err"
     }
     return $out
 }

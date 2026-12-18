@@ -340,16 +340,6 @@ coverage work only (validated: empty `PublicAPI.Shipped/Unshipped.txt` diff agai
   (a retry re-runs the whole worker); per-item retry belongs inside the worker. Additive — default
   behaviour unchanged. Unblocks the Polly package (#332).
 
-### Changed
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
-
 ## [0.22.0] - 2026-08-13
 
 Repository consolidation — the `Wolfgang.Etl.TestKit` and `Wolfgang.Etl.TestKit.Xunit` packages now
@@ -375,14 +365,6 @@ consolidation itself is a release-source move; it ships alongside one behavioura
   removing the circular dependency so a change to Abstractions is verified against the TestKit contract
   base in a single build. All four packages are lockstep-versioned with this repo (TestKit moves to
   0.22.0). TestKit's prior release history remains in the archived `ETL-Test-Kit` repository.
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [0.21.0] - 2026-08-03
 
@@ -414,16 +396,6 @@ breaking change (validates against the 0.20.0 baseline).
   and `System.Threading.Channels`. The channel dead-letter overloads use the non-blocking `TryWrite`
   (the hook is synchronous); `SkipDeadLetterAndLog(ChannelWriter, ILogger)` logs a distinct warning when
   a full bounded channel drops the failure record, so the loss is never silent.
-
-### Changed
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [0.20.0] - 2026-07-30
 
