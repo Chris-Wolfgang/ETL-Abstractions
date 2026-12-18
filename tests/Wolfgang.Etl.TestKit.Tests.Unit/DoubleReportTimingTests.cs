@@ -96,7 +96,7 @@ public class DoubleReportTimingTests
         await sut.ExtractAsync(new SyncProgress(r => last = r)).ToListAsync();
 
         Assert.NotNull(last);
-        Assert.Equal(5, last!.TotalItemCount);
+        Assert.Equal(5, last.TotalItemCount);
     }
 
     // The start of the run is captured when the first item is processed, so advancing the fake
