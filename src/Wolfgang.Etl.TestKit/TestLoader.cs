@@ -61,6 +61,11 @@ public class TestLoader<T> : LoaderBase<T, Report>
     private readonly IProgressTimer? _progressTimer;
     private bool _progressTimerWired;
     private Action? _elapsedHandler;
+
+    // Taken by the tick-handler wiring and by Dispose, so a run that builds its progress timer
+    // while the double is being disposed either wires before Dispose unsubscribes or sees the
+    // flag Dispose sets; never subscribes after Dispose has returned (#1458).
+    private readonly object _timerWiringGate = new();
     private IProgress<Report>? _currentProgress;
 
 
@@ -196,25 +201,31 @@ public class TestLoader<T> : LoaderBase<T, Report>
             return base.CreateProgressTimer(progress);
         }
 
-        if (!_progressTimerWired)
-        {
-            _progressTimerWired = true;
-            _elapsedHandler = () =>
-            {
-                // Dispose clears _elapsedHandler. A subscription that raced Dispose can still be
-                // attached to the caller's timer, so the handler checks before reporting (#1458).
-                if (_elapsedHandler is not null)
-                {
-                    _currentProgress!.Report(CreateProgressReport());
-                }
-            };
-            _progressTimer.Elapsed += _elapsedHandler;
-        }
-
         // The handler is wired once but reads the current run's sink, and the wrapper keeps the
         // base from disposing the caller's timer at the end of the run, so the double can be
-        // run again with the same injected timer (#1444).
+        // run again with the same injected timer (#1444). The sink is set before the handler is
+        // subscribed: an injected timer may already be ticking, and a tick in between would
+        // read a null sink.
         _currentProgress = progress;
+
+        lock (_timerWiringGate)
+        {
+            if (!_progressTimerWired)
+            {
+                _progressTimerWired = true;
+                _elapsedHandler = () =>
+                {
+                    // Dispose clears _elapsedHandler. A subscription that raced Dispose can still be
+                    // attached to the caller's timer, so the handler checks before reporting (#1458).
+                    if (_elapsedHandler is not null)
+                    {
+                        _currentProgress!.Report(CreateProgressReport());
+                    }
+                };
+                _progressTimer.Elapsed += _elapsedHandler;
+            }
+        }
+
         return new NonOwningProgressTimer(_progressTimer);
     }
 
@@ -234,16 +245,19 @@ public class TestLoader<T> : LoaderBase<T, Report>
         // `_progressTimer` is non-null, so the extra states an `&&`->`||` flip would enter execute
         // only `_progressTimer.Elapsed -= null` (a harmless no-op) or differ solely on the
         // untestable finalizer (disposing == false) path — no observable behaviour changes.
-        if (disposing && _progressTimer is not null && _elapsedHandler is not null)
+        lock (_timerWiringGate)
         {
-            _progressTimer.Elapsed -= _elapsedHandler;
-            _elapsedHandler = null;
-        }
+            if (disposing && _progressTimer is not null && _elapsedHandler is not null)
+            {
+                _progressTimer.Elapsed -= _elapsedHandler;
+                _elapsedHandler = null;
+            }
 
-        // A disposed double never wires the tick handler, even when a run that began before
-        // Dispose builds its progress timer afterwards; otherwise ticks reach the run's progress
-        // sink after Dispose has returned (#1458).
-        _progressTimerWired = true;
+            // A disposed double never wires the tick handler, even when a run that began before
+            // Dispose builds its progress timer afterwards; otherwise ticks reach the run's progress
+            // sink after Dispose has returned (#1458).
+            _progressTimerWired = true;
+        }
 
         base.Dispose(disposing);
     }
