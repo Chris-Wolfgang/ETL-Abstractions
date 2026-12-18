@@ -61,8 +61,8 @@ public class FaultyTransformerMutationTests
     [Fact]
     public async Task TransformAsync_when_policy_returns_Abort_throws_without_counting_the_failing_item()
     {
-        // Kills the `throw exception` Statement in the Abort branch: removing it would fall
-        // through to the no-policy path, which counts the failing item before throwing.
+        // Pins that an Abort decision throws the injected exception and leaves the failing item
+        // uncounted, as a fault with no policy does (no path counts a failing item).
         var expected    = new InvalidOperationException("abort");
         var extractor   = new FaultyExtractor<int>(new[] { 1, 2, 3, 4, 5 });
         var transformer = new FaultyTransformer<int>()

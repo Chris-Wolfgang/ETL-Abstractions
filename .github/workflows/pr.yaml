@@ -1,7 +1,8 @@
-# Sequential PR validation workflow with coverage gating
-# Stage 1: Linux tests with 95% production line-coverage requirement (CODECOV_MINIMUM)
-# Stage 2: Windows .NET (5.0-10.0) and .NET Framework (4.6.2-4.8.1) tests (only if Linux passes)
-# Stage 3: macOS tests (only if Stage 2 passes)
+# PR validation workflow with coverage gating
+# Stage 1: Linux tests (.NET 5.0-11.0) with 95% production line-coverage requirement (CODECOV_MINIMUM)
+# Stage 2: Windows .NET (5.0-11.0) and .NET Framework (4.6.2-4.8.1) tests (only if Linux passes)
+# Stage 3: macOS tests (.NET 6.0-11.0, only if Stage 2 passes)
+# Stage 4 / Stage 5: Linux / Windows ARM64 tests, in parallel with Stages 1-3
 #
 # SECURITY NOTE:
 # - Runs on `pull_request` (and on push to main): the PR's own code AND its own copies of this
@@ -1852,13 +1853,13 @@ jobs:
       - name: Summarize pipeline result
         run: |
           echo "=========================================="
-          echo "✅ ALL STAGES PASSED"
+          echo "✅ STAGES 1-3 PASSED"
           echo "=========================================="
           echo "Stage 1: Linux tests + coverage gate (${CODECOV_MINIMUM}% production, ${CODECOV_TEST_MINIMUM}% tests) ✅"
           echo "Stage 2: Windows .NET Core & .NET Framework tests ✅"
           echo "Stage 3: macOS tests ✅"
           echo ""
-          echo "PR is ready to merge! 🎉"
+          echo "Stages 4 and 5 (ARM64) run in parallel and report as their own checks."
 
   # ============================================================================
   # ============================================================================

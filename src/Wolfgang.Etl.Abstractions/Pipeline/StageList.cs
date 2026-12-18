@@ -15,8 +15,10 @@ internal static class StageList
 {
     /// <summary>
     /// Returns a new immutable list containing every element of <paramref name="existing"/> followed
-    /// by <paramref name="next"/>. The builder is immutable, so each stage carries its own snapshot
-    /// of the accumulated stages and branched/repeated calls cannot alias shared state.
+    /// by <paramref name="next"/>. The stage builders are immutable, so each stage carries its own snapshot
+    /// of the accumulated stages and branched/repeated calls cannot alias shared state. (The final
+    /// <c>PipelineWithLoadProgress</c> is not: its <c>WithProgress</c>, <c>WithName</c> and
+    /// <c>DisposeStagesOnCompletion</c> set state on it and return the same instance.)
     /// </summary>
     public static IReadOnlyList<object> Append(IReadOnlyList<object> existing, object next)
     {
