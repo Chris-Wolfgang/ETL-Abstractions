@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797561191703,
+  "lastUpdate": 1797565337171,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -8928,6 +8928,114 @@ window.BENCHMARK_DATA = {
             "value": 5298724.888020833,
             "unit": "ns",
             "range": "± 2064.433435578017"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f1fc1a4e8c2652cd783fcc24ff704a7307c8c2c6",
+          "message": "fix: keep dotnet stderr out of the JSON third-party-notices and tfm-parity parse (#1565)\n\nthird-party-notices.ps1 captured nuget-license and dotnet msbuild output with 2>&1 and\nparsed it as JSON, so one stderr line on a successful exit made ConvertFrom-Json throw\nand failed the release pack job the script promises not to block. stderr now goes to a\ntemp file (as restack.ps1's Invoke-GhJson does), and a nuget-license result that still\ndoes not parse takes the documented warn-and-skip path (an error under -Strict).\ntfm-parity.ps1's Invoke-MsBuildEval had the same 2>&1 capture and gets the same fix.\n\nCloses #1487\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T22:39:13-05:00",
+          "tree_id": "b5841bcbe55b3150c1a9420540d710e349f5977d",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/f1fc1a4e8c2652cd783fcc24ff704a7307c8c2c6"
+        },
+        "date": 1797565333348,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 89227.16137695312,
+            "unit": "ns",
+            "range": "± 429.1103462504562"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 107847.77504475911,
+            "unit": "ns",
+            "range": "± 347.9543611543659"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 8498049.416666666,
+            "unit": "ns",
+            "range": "± 23247.37642078754"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 10844844.411458334,
+            "unit": "ns",
+            "range": "± 16838.886659840442"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 25742.19482421875,
+            "unit": "ns",
+            "range": "± 147.71736840857244"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 25540.521931966145,
+            "unit": "ns",
+            "range": "± 43.38970912605698"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 2518624.7916666665,
+            "unit": "ns",
+            "range": "± 25896.064943959376"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 2512242.78515625,
+            "unit": "ns",
+            "range": "± 29117.245096342358"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 24851.613891601562,
+            "unit": "ns",
+            "range": "± 135.96139073269973"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 24471.13902791341,
+            "unit": "ns",
+            "range": "± 51.76943418140256"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 55470.602030436195,
+            "unit": "ns",
+            "range": "± 364.2813079066381"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2486625.7903645835,
+            "unit": "ns",
+            "range": "± 3100.2552807382563"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2508354.18359375,
+            "unit": "ns",
+            "range": "± 20586.262749390764"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 5232322.552083333,
+            "unit": "ns",
+            "range": "± 19386.2217797165"
           }
         ]
       }
