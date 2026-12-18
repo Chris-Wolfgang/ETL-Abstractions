@@ -37,8 +37,10 @@ A current score for `Wolfgang.Etl.TestKit` is not recorded here; read it from th
 
 A floor sits below the measured score so normal CI-runner variance (a slow runner can turn a
 killed mutant into a timeout, nudging the score) doesn't cause a spurious failure, while a real
-regression — deleting a test, or adding untested behaviour — trips it. Both floors are now well
-below the measured scores and are due to be raised under the policy below.
+regression — deleting a test, or adding untested behaviour — trips it. The `Wolfgang.Etl.Abstractions`
+and `Wolfgang.Etl.ErrorPolicies` floors (80 %) are now well below their measured scores (98.66 %
+and 100 %) and are due to be raised under the policy below; the other floors have no recorded
+score here to compare against.
 
 **Policy: ratchet the floor UP, never down.** As survivors are killed and the
 score climbs, raise `break` to lock in the gain. Lowering it to make a red build
@@ -60,7 +62,7 @@ root finds no configuration and applies no floor.
 
 ```bash
 dotnet tool restore
-cd tests/Wolfgang.Etl.Abstractions.Tests.Unit    # or tests/Wolfgang.Etl.TestKit.Tests.Unit
+cd tests/Wolfgang.Etl.Abstractions.Tests.Unit    # or tests/Wolfgang.Etl.TestKit.Tests.Unit, tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit
 dotnet stryker                           # full project
 dotnet stryker --mutate "**/Report.cs"   # a single file, faster
 ```
