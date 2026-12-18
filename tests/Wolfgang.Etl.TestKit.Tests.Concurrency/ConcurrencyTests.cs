@@ -182,7 +182,7 @@ public sealed class ConcurrencyTests
     // ticks may surface anything but ObjectDisposedException.
     private static async Task TickRacingDisposeScenario()
     {
-        using var timer = new RaisableTimer();
+        var timer = new RaisableTimer();
 
         // Started up front, as the base CreateProgressTimer does; FaultyExtractor returns an
         // injected timer as it is.
@@ -229,6 +229,9 @@ public sealed class ConcurrencyTests
         );
 
         await Task.WhenAll(enumerate, tick, dispose);
+
+        // Disposed only once every task that captured it has finished.
+        timer.Dispose();
 
         var fault = (await enumerate).Fault;
         Specification.Assert
