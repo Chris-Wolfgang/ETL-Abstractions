@@ -40,7 +40,9 @@ Coverage gates: 95% line coverage for each production assembly, 100% for each te
 - Any change to the public surface goes in `PublicAPI.Unshipped.txt` of that package.
 - Any change under `src/` adds a fragment to `changelog/unreleased/` (see its README).
 - Allman braces, four-space indentation, file-scoped namespaces, three blank lines between members.
-- Tests are named `Method_when_condition_expected_result`.
+- Tests are named as sentences that state the behaviour, words joined by `_`
+  (`Through_map_is_applied_elementwise_preserving_order`). Existing
+  `Method_when_condition_expected_result` names are fine and are not renamed for style.
 - No synchronous I/O in library code; async all the way.
 - Protected files (`.editorconfig`, `Directory.Build.*`, `BannedSymbols.txt`, `*.globalconfig`,
   `.github/workflows/*`, the CI scripts) go in their own pull request; see `docs/WORKFLOW_SECURITY.md`.

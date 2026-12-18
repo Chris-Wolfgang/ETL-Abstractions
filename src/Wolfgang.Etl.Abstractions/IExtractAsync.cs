@@ -31,7 +31,7 @@ public interface IExtractAsync<out TSource>
     /// Asynchronously extracts data of type <typeparamref name="TSource"/> from a source.
     /// </summary>
     /// <returns>
-    /// IAsyncEnumerable&lt;TSource&gt; - The result may be an empty sequence if no data is available or if the extraction fails.
+    /// IAsyncEnumerable&lt;TSource&gt; - The sequence is empty when no data is available; a failure surfaces as an exception during enumeration.
     /// </returns>
     IAsyncEnumerable<TSource> ExtractAsync();
 }

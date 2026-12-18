@@ -49,11 +49,14 @@ internal sealed class EtlPipelineSink<T, TProgress> : IEtlPipelineSink
         // the loader's progress always agree, whatever the loader skipped or stopped short of.
         state.SetLoadedCountReader(() => _loader.CurrentItemCount);
 
-        var stream = ReportInFlight(_factory(state, token), state, progress, token);
         var runFailed = false;
 
         try
         {
+            // Composed inside the try: the factory calls each stage right away, and a stage that throws
+            // there (already disposed, an eager Through delegate) must still get the final report (#1432).
+            var stream = ReportInFlight(_factory(state, token), state, progress, token);
+
             if (_loaderProgress is null)
             {
                 await _loader.LoadAsync(stream, token).ConfigureAwait(false);
