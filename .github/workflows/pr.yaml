@@ -1920,6 +1920,7 @@ jobs:
   test-linux-arm64:
     name: "Stage 4: Linux ARM64 Tests"
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     needs: detect-projects
     if: >-
       github.repository != 'Chris-Wolfgang/repo-template'
@@ -2246,6 +2247,7 @@ jobs:
   test-windows-arm64:
     name: "Stage 5: Windows ARM64 Tests"
     runs-on: windows-11-arm
+    timeout-minutes: 45
     needs: detect-projects
     if: >-
       github.repository != 'Chris-Wolfgang/repo-template'
