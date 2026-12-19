@@ -136,6 +136,10 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
         }
     }
     else {
+        # Projects whose tests actually ran. Every skip below (no TFMs, no compatible
+        # TFM, not a test project) is per project, so without this count a tree where
+        # every project is skipped would run nothing and still print "All tests passed".
+        $ranProjectCount = 0
         foreach ($testProj in $testProjects) {
             Write-Host ""
             Write-Host "Testing: $($testProj.FullName)" -ForegroundColor White
@@ -233,9 +237,20 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             }
 
             if ($failed.Count -gt 0) { break }
+            $ranProjectCount++
         }
 
-        if ($failed.Count -eq 0) {
+        if ($failed.Count -eq 0 -and $ranProjectCount -eq 0) {
+            $srcHasProjects = @(Get-ChildItem -Path './src' -Recurse -File -Include '*.csproj','*.vbproj','*.fsproj' -ErrorAction SilentlyContinue).Count -gt 0
+            if ($srcHasProjects) {
+                Write-Fail "No test project ran — every project under ./tests was skipped, but ./src contains projects. Refusing to report a pass with zero tests run (pr.yaml fails its test stages the same way)."
+                $failed += "Tests (no test project ran)"
+            }
+            else {
+                Write-Host "No test project ran and no ./src projects — nothing to test (template-pack / in-dev shape)."
+            }
+        }
+        elseif ($failed.Count -eq 0) {
             Write-Pass "All tests passed"
         }
     }
