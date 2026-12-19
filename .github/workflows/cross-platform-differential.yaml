@@ -2,11 +2,12 @@ name: Cross-Platform Differential
 
 # Cross-platform / multi-arch differential (#209).
 #
-# pr.yaml already runs the suite on Linux/Windows/macOS and requires it to *pass*
-# on each. This workflow verifies it passes the SAME WAY on each — including
-# ARM64, which pr.yaml does not cover. Each runner produces a normalized list of
-# "test name -> outcome"; the diff job fails if any platform's list diverges from
-# the linux-x64 reference (catching a test that passes on x64 but behaves
+# pr.yaml already runs the suite on Linux, Windows and macOS (Stages 1-3) and on
+# Linux and Windows ARM64 (Stages 4 and 5), and requires it to *pass* on each. This
+# workflow verifies it passes the SAME WAY on each, which pr.yaml does not compare.
+# Each runner produces a normalized list of "test name -> outcome"; the diff job
+# fails if any platform's list diverges from the linux-x64 reference (catching a
+# test that passes on x64 but behaves
 # differently on arm64: culture sorts, line endings, timing, FS case).
 
 on:

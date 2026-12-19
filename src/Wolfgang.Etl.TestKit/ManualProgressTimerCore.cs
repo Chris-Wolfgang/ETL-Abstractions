@@ -45,6 +45,14 @@ public sealed class ManualProgressTimerCore
     /// <summary>
     /// Fires a single timer tick, synchronously invoking the stage's progress callback exactly once.
     /// </summary>
+    /// <remarks>
+    /// The tick runs through the stage's real progress timer, which never lets an exception escape a
+    /// tick (on a real timer it would end the process). An exception thrown by the stage's
+    /// <c>CreateProgressReport</c> or by the <see cref="IProgress{T}"/> sink, an xUnit assertion
+    /// failure included, is therefore swallowed and <see cref="Tick"/> returns normally (#1443).
+    /// Capture the reported value in the callback and assert on it after <see cref="Tick"/> returns,
+    /// as the example does; do not assert inside the callback.
+    /// </remarks>
     /// <exception cref="InvalidOperationException">
     /// The stage's progress timer has not been built yet — begin the run (start enumeration, or invoke
     /// the loader) before calling <see cref="Tick"/>.

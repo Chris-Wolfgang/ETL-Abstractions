@@ -200,7 +200,7 @@ Use `TransformerOptions` and `LoaderOptions` for the corresponding stages. The `
 | Middleware / Interceptors | Use `WithMiddleware(...)` to apply per-item logging, validation, metrics, throttling, or deduplication through `IItemMiddleware<T>` (`Continue` / `Drop`) |
 | Retry Seam | Each base stage's `WorkerResilience` delegate wraps worker execution for a retry / resilience strategy (for example Polly); it defaults to direct execution and adds no dependency |
 | Cancellation | Full `CancellationToken` support across all operations |
-| Multi-TFM | Targets .NET Framework 4.6.2–4.8.1, .NET Standard 2.0, and .NET 5.0–10.0 |
+| Multi-TFM | Targets .NET Framework 4.6.2–4.8.1, .NET Standard 2.0, and .NET 5.0–11.0 |
 | Skip & Limit | `SkipItemCount` and `MaximumItemCount` configure stage limits through options records; the stage-property setters are obsolete |
 | Property Selection | `PropertySelector.Resolve(...)` validates a direct property expression and returns its `PropertyInfo` for code-first schema builders |
 | Thread Safety | `Interlocked`-based counters for safe concurrent progress tracking |
@@ -213,7 +213,7 @@ This library targets:
 
 - **.NET Framework:** 4.6.2, 4.7.2, 4.8, 4.8.1
 - **.NET Standard:** 2.0
-- **.NET:** 5.0, 6.0, 7.0, 8.0, 9.0, 10.0
+- **.NET:** 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/) for the authoritative per-TFM compatibility matrix.
 
