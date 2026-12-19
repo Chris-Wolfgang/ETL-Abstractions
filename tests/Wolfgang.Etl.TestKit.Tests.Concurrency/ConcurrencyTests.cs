@@ -196,6 +196,9 @@ public sealed class ConcurrencyTests
         );
 
         var enumerate = Task.Run(() => DrainAsync(() => extractor.ExtractAsync(progress)));
+
+        // The tick task needs only the raise action, not the timer that is disposed after Task.WhenAll.
+        Action raiseElapsed = timer.RaiseElapsed;
         var tick = Task.Run
         (
             async () =>
@@ -208,7 +211,7 @@ public sealed class ConcurrencyTests
                     _tickStartedAfterDispose = Volatile.Read(ref disposed.Value);
                     try
                     {
-                        timer.RaiseElapsed();
+                        raiseElapsed();
                     }
                     finally
                     {
