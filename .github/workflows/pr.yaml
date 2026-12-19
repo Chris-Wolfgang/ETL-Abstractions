@@ -1228,7 +1228,10 @@ jobs:
               }
               $testOutput = Get-Content $testLog -Raw
               Remove-Item $testLog -Force -ErrorAction SilentlyContinue
-              if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              # Get-Content -Raw returns $null for an empty log, and both -match and -notmatch
+              # on $null are false: check for empty output first, or a run that printed
+              # nothing would pass.
+              if ([string]::IsNullOrWhiteSpace($testOutput) -or $testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
                 Write-Host "::error file=$($testProj.FullName)::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
                 exit 1
               }
@@ -1833,6 +1836,27 @@ jobs:
           if [ "$MATCHED" -eq 0 ]; then
             echo "❌ Coverage parser matched 0 modules in Summary.txt — regex or report format is out of sync. Refusing to silently pass the gate."
             exit 1
+          fi
+
+          # Every test assembly that ran here must appear in the report, as Stages 1 and 2
+          # check: the loop above gates only the rows that are present, so an assembly whose
+          # coverage was never collected would otherwise drop out of the gate. The test step
+          # records "<project> (<tfm>)" for each run; the assembly name follows the same rule
+          # as TEST_ASSEMBLIES above.
+          ran_file="$RUNNER_TEMP/stage3-ran-with-coverage.txt"
+          if [ -f "$ran_file" ]; then
+            while IFS= read -r proj; do
+              [ -z "$proj" ] && continue
+              asm=$(grep -oE '<AssemblyName>[^<]+' "$proj" 2>/dev/null | head -1 | cut -d'>' -f2)
+              if [ -z "$asm" ]; then
+                asm=$(basename "$proj"); asm="${asm%.*}"
+              fi
+              if ! awk -v asm="$asm" '/^[^ ]/ && $1 == asm { found = 1 } END { exit !found }' CoverageReport/Summary.txt; then
+                echo "Checking test module: '$asm' - Coverage: none collected"
+                echo "  ❌ FAIL: tests ran but no coverage was recorded (is coverlet.collector referenced?)"
+                FAILED=1
+              fi
+            done < <(sed 's/ ([^()]*)$//' "$ran_file" | sort -u)
           fi
 
           if [ "$FAILED" -ne 0 ]; then
