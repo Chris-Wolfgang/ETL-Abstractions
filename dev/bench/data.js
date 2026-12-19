@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797636404351,
+  "lastUpdate": 1797723437750,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -9144,6 +9144,114 @@ window.BENCHMARK_DATA = {
             "value": 7666439.591145833,
             "unit": "ns",
             "range": "± 164789.70350952743"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "988b9b2d74b6909adda4fbcb2e57164df441bb74",
+          "message": "ci: file one fuzz issue per kind of failure and comment on it while it is open (#1566)\n\nThe File issue step ran on failure() and always filed 'Fuzz sweep falsified a property',\neven when checkout or .NET setup broke before any property ran, and it opened a new issue\non every failing week. It now titles a failure of the sweep step 'Fuzz sweep failed' and\nan earlier failure 'Fuzz sweep could not run', and comments on an open issue with the same\ntitle prefix instead of opening another.\n\nCloses #1488\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T18:33:43-05:00",
+          "tree_id": "ff27042cd6e2df10e5e0a0b793360aa8a48ddb0c",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/988b9b2d74b6909adda4fbcb2e57164df441bb74"
+        },
+        "date": 1797723433101,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 119679.58443196614,
+            "unit": "ns",
+            "range": "± 762.768269704561"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 137852.62573242188,
+            "unit": "ns",
+            "range": "± 894.5586175912621"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 11925983.1875,
+            "unit": "ns",
+            "range": "± 91027.53821556251"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 13427785.5,
+            "unit": "ns",
+            "range": "± 26531.66814714382"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 30940.99873860677,
+            "unit": "ns",
+            "range": "± 116.74172897657168"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 33800.69024658203,
+            "unit": "ns",
+            "range": "± 868.2353347162426"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 3144111.27734375,
+            "unit": "ns",
+            "range": "± 24745.89763050399"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 3271167.6809895835,
+            "unit": "ns",
+            "range": "± 11134.016493003977"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 29682.000600179035,
+            "unit": "ns",
+            "range": "± 180.9538016612298"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 29469.714813232422,
+            "unit": "ns",
+            "range": "± 116.51560308043578"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 72183.17525227864,
+            "unit": "ns",
+            "range": "± 115.30384098414856"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2878147.5182291665,
+            "unit": "ns",
+            "range": "± 25568.601603022846"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2954643.94140625,
+            "unit": "ns",
+            "range": "± 17520.668437328495"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 6417662.372395833,
+            "unit": "ns",
+            "range": "± 48903.53041942351"
           }
         ]
       }
