@@ -69,6 +69,9 @@ public static class ItemErrorPolicy
     /// <param name="deadLetters">The caller-owned collection each failed item is added to.</param>
     /// <returns>A policy that dead-letters and returns <see cref="ItemErrorAction.Skip"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="deadLetters"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="deadLetters"/> is read-only (<see cref="ICollection{T}.IsReadOnly"/>), for example an array.
+    /// </exception>
     /// <remarks>
     /// A single stage invokes this policy serially, so a plain <see cref="List{T}"/> is safe. If you
     /// share one collection across stages running concurrently, either supply a thread-safe collection
@@ -81,6 +84,8 @@ public static class ItemErrorPolicy
         {
             throw new ArgumentNullException(nameof(deadLetters));
         }
+
+        ThrowIfReadOnly(deadLetters);
 
         return context =>
         {
@@ -126,6 +131,9 @@ public static class ItemErrorPolicy
     /// <exception cref="ArgumentNullException">
     /// <paramref name="deadLetters"/> or <paramref name="logger"/> is <see langword="null"/>.
     /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="deadLetters"/> is read-only (<see cref="ICollection{T}.IsReadOnly"/>), for example an array.
+    /// </exception>
     /// <remarks>
     /// A single stage invokes this policy serially, so a plain <see cref="List{T}"/> is safe. If you
     /// share one collection across stages running concurrently, either supply a thread-safe collection
@@ -147,6 +155,8 @@ public static class ItemErrorPolicy
         {
             throw new ArgumentNullException(nameof(logger));
         }
+
+        ThrowIfReadOnly(deadLetters);
 
         return context =>
         {
@@ -201,5 +211,21 @@ public static class ItemErrorPolicy
 
             return ItemErrorAction.Skip;
         };
+    }
+
+
+
+    // A read-only collection (an array, a ReadOnlyCollection) would only fail on the first bad item,
+    // from inside the stage's catch block; reject it when the policy is built instead (#1438).
+    private static void ThrowIfReadOnly(ICollection<ItemErrorContext> deadLetters)
+    {
+        if (deadLetters.IsReadOnly)
+        {
+            throw new ArgumentException
+            (
+                "The dead-letter collection is read-only; supply a collection that accepts Add.",
+                nameof(deadLetters)
+            );
+        }
     }
 }

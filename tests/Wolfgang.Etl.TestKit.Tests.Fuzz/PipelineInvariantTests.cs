@@ -17,14 +17,14 @@ namespace Wolfgang.Etl.TestKit.Tests.Fuzz;
 ///   <item><description><b>Loaded set</b>: the loader receives the input minus the extractor's fault
 ///   positions, then keeps that stream minus its own fault positions, in order.</description></item>
 ///   <item><description><b>Counter reconciliation</b>: each stage's <c>CurrentItemCount</c> equals
-///   the items it saw (faulted items included, since a fault fires after the item is counted), its
+///   the items it processed (faulted items excluded: a skipped fault is never counted), its
 ///   <c>CurrentErrorItemCount</c> equals its fault count, and its <c>CurrentSkippedItemCount</c> stays 0
 ///   (error skips are not <c>SkipItemCount</c> skips).</description></item>
 ///   <item><description><b>Every fault reported once</b>: each stage's <c>CapturedErrors</c> holds
 ///   exactly one entry per injected fault, with the 1-based item number of that position and the
 ///   injected exception instance.</description></item>
 ///   <item><description><b>Pipeline totals</b>: the final <see cref="EtlPipelineProgress"/> reports
-///   extracted = input - extractor faults, loaded = extracted, and ErrorItemCount = both stages'
+///   extracted = input - extractor faults, loaded = extracted - loader faults, and ErrorItemCount = both stages'
 ///   faults.</description></item>
 /// </list>
 /// The case count is <c>FUZZ_ITER</c> (default 1000 per run), the same knob as the other fuzz tests;
