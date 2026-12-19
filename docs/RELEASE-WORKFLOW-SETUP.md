@@ -6,7 +6,7 @@ This guide explains how this repository's `release.yaml` workflow is configured 
 
 The release workflow triggers when you **publish a GitHub Release** and implements a comprehensive validation and automatic deployment process that:
 - ✅ Tests all target frameworks per test project on Windows
-- ✅ Enforces the line-coverage thresholds set at the top of `release.yaml`: `CODECOV_MINIMUM` (95%) for the production assemblies and `CODECOV_TEST_MINIMUM` (99%) for the test assemblies
+- ✅ Enforces the line-coverage thresholds set at the top of `release.yaml`: `CODECOV_MINIMUM` (95%) for the production assemblies and `CODECOV_TEST_MINIMUM` (100%) for the test assemblies
 - ✅ Verifies the documentation builds and that the symbol packages carry SourceLink
 - ✅ Validates NuGet package integrity with smoke tests
 - ✅ Automatically publishes to NuGet.org after validation passes
@@ -81,7 +81,7 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 
 1. **`validate-release`**
    - Runs all framework tests with coverage
-   - Enforces the production (95%) and test-assembly (99%) coverage thresholds
+   - Enforces the production (95%) and test-assembly (100%) coverage thresholds
    - Uploads the coverage report
 
 2. **`pack-and-validate`** (needs 1)
@@ -125,6 +125,24 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 2. Check the job still has `permissions: id-token: write`.
 3. Re-run the job from the Actions tab (do not re-publish the release)
 
+### `Publish to NuGet` fails: "already on nuget.org with different contents"
+
+**Problem:** A release run pushed its packages and then failed in a later job, and the whole
+workflow was re-run (or the release re-published). Every `dotnet pack` writes new zip entry
+times, so the re-run's packages differ from the ones nuget.org already serves. A version can be
+pushed only once, so the step stops rather than attest and attach bytes that nuget.org does not
+serve. nuget.org's own `.signature.p7s` is left out of the comparison.
+
+**Solution:**
+1. Open the run that pushed the packages and use **Re-run failed jobs**. That reuses its
+   `nuget-packages` artifact, so the step finds the same contents on nuget.org, skips the push
+   and carries on to attest and attach the release assets.
+2. If that run's artifacts have expired, the published version cannot be attested again from
+   this workflow: release a new patch version instead.
+
+A `409 Conflict` from `dotnet nuget push` means the version was pushed moments ago and the
+nuget.org flat container does not show it yet. Wait a few minutes, then re-run the failed jobs.
+
 ### Tests Fail on Specific Framework
 
 **Problem:** Tests pass on some frameworks but fail on others (e.g., net462).
@@ -161,7 +179,7 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 - [ ] All tests pass on all platforms (pr.yaml workflow)
-- [ ] Code coverage meets both thresholds (production 95%; test assemblies 100% on pull requests)
+- [ ] Code coverage meets both thresholds (production 95%; test assemblies 100%, the same on pull requests and releases)
 - [ ] Security scan shows no critical issues
 - [ ] The lockstep `<Version>` in `Directory.Build.props` is bumped (the projects carry no version of their own)
 - [ ] The changelog fragments are assembled: `pwsh ./scripts/changelog.ps1 assemble` writes the new
@@ -231,7 +249,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 | Issue | Before | After |
 |-------|--------|-------|
-| **Framework Coverage** | Default framework only | All frameworks (net5.0-10.0, net462-481) |
+| **Framework Coverage** | Default framework only | All frameworks (net5.0-11.0, net462-481) |
 | **Code Coverage** | Not enforced | Production and test-assembly thresholds enforced |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |

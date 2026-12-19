@@ -79,5 +79,15 @@ a real native publish.
 - A public API added later is covered by the smoke test only if someone adds a call
   to it there.
 
+**Update (2026-12-16):** with the smoke app replaced by the `Tests.Aot` projects (see the
+2026-12-09 update under Decision), the consequences above that name the smoke test now read:
+
+- The native run covers `Wolfgang.Etl.Abstractions`, `Wolfgang.Etl.ErrorPolicies` and
+  `Wolfgang.Etl.TestKit` through their unit suites. `Wolfgang.Etl.TestKit.Xunit` is still
+  checked by the analyzers only (it is an xUnit v2 library).
+- The native link and run are verified on `linux-x64` and `linux-arm64` (`aot.yaml`).
+- A public API added later is covered as soon as its unit tests are, because the AOT
+  projects link the `Tests.Unit` sources; no separate call site has to be added.
+
 *Recorded after the fact: both the declaration and the smoke test were already in
 force when this ADR was written.*

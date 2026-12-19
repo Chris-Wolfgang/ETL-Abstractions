@@ -183,10 +183,28 @@ public sealed class ExtractorBaseCoverageTests
         var extractor = new TimedExtractor(count: 6, timer);
         var progress = new SynchronousProgress<EtlProgress>(p => reports.Add(p.CurrentItemCount));
 
-        await Drain(extractor.ExtractAsync(progress));
-        timer.RaiseElapsed();
+        // Tick mid-run, after three items, so the tick's own report is distinguishable from the
+        // final report of 6 that every completed run sends.
+        var enumerator = extractor.ExtractAsync(progress).GetAsyncEnumerator();
+        try
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                Assert.True(await enumerator.MoveNextAsync());
+            }
 
-        Assert.Contains(6, reports);
+            timer.RaiseElapsed();
+
+            while (await enumerator.MoveNextAsync())
+            {
+            }
+        }
+        finally
+        {
+            await enumerator.DisposeAsync();
+        }
+
+        Assert.Equal(new[] { 3, 6 }, reports);
     }
 
 
