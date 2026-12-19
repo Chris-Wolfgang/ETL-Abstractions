@@ -455,7 +455,7 @@ public abstract class ExtractorBase<TSource, TProgress>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>
     /// IAsyncEnumerable&lt;TSource&gt;
-    /// The result may be an empty sequence if no data is available or if the extraction fails.
+    /// The sequence is empty when no data is available; a failure surfaces as an exception during enumeration (see <c>ErrorPolicy</c> for per-item handling).
     /// </returns>
     protected abstract IAsyncEnumerable<TSource> ExtractWorkerAsync(CancellationToken token);
 

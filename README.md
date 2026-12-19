@@ -88,7 +88,7 @@ Every pull request runs the tests on five legs:
 
 ```
 src/    — the four shipping packages (each with its own README)
-tests/  — unit, contract, concurrency, fuzz, doc-example, SourceLink and AOT-smoke test projects
+tests/  — unit, contract, concurrency, fuzz, doc-example, SourceLink and native-AOT (`Tests.Aot`) test projects
 docs/   — additional documentation and ADRs
 ```
 
