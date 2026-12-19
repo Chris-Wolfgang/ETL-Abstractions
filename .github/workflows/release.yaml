@@ -106,12 +106,30 @@ jobs:
       - name: Run multi-framework tests with coverage
         shell: pwsh
         run: |
-          $testProjects = Get-ChildItem -Path './tests' -Recurse -Filter '*Test*.csproj'
+          # Every project under tests/, as pr.yaml selects them; which of them run tests is
+          # decided below from MSBuild's IsTestProject, not from the file name (an AOT smoke
+          # executable or a Coyote harness under tests/ is named *Test* too).
+          $testProjects = @(Get-ChildItem -Path './tests' -Recurse -File -Include '*.csproj','*.vbproj','*.fsproj' -ErrorAction SilentlyContinue)
           
           if ($testProjects.Count -eq 0) {
             Write-Error "❌ No test projects found - release requires tests to validate quality"
             exit 1
           }
+
+          # `dotnet test` exits 0 when the runner finds NO tests, so a run counts only when
+          # its output reports a non-zero total (vstest prints "Total: N" at
+          # verbosity=minimal and "Total tests: N" at verbosity=normal; MTP prints
+          # "total: N"). Get-Content -Raw returns $null for an empty log, and both -match
+          # and -notmatch on $null are false, so an empty log is checked first: a run that
+          # printed nothing ran nothing.
+          function Test-ZeroTestsRan([string]$LogPath) {
+            $output = Get-Content $LogPath -Raw
+            Remove-Item $LogPath -Force -ErrorAction SilentlyContinue
+            return [string]::IsNullOrWhiteSpace($output) -or $output -match 'No test is available' -or $output -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*'
+          }
+
+          # Projects whose tests ran; checked after the loop.
+          $ranProjectCount = 0
           
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
@@ -212,6 +230,36 @@ jobs:
             }
             
             Write-Host "Detected frameworks: $($frameworks -join ', ')" -ForegroundColor Cyan
+
+            # Only projects that really run tests, decided as pr.yaml Stages 4 and 5 decide
+            # it: IsTestProject=true runs; an explicit IsTestProject=false (an AOT smoke
+            # executable, a Coyote harness run by coyote.yaml) is skipped; otherwise a
+            # Microsoft.NET.Test.Sdk reference marks a test project. A project with neither
+            # fails the release: a test project that lost its Test.Sdk reference must not
+            # drop out of validation silently. IsTestProject comes from Test.Sdk's props,
+            # imported per TFM after restore, so it is evaluated per TFM.
+            $isTestProject = $false
+            $optedOut = $false
+            foreach ($fw in $frameworks) {
+              $fwArgs = @()
+              if ($fw) { $fwArgs = @("-p:TargetFramework=$fw") }
+              $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release @fwArgs -getProperty:IsTestProject 2>$null |
+                Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+              $isTest = ("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim()
+              if ($isTest -ieq 'true') { $isTestProject = $true; break }
+              if ($isTest -ieq 'false') { $optedOut = $true; break }
+              $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release @fwArgs -getItem:PackageReference 2>$null | Out-String)
+              if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
+            }
+            if ($optedOut) {
+              Write-Host "⊘ Skipping: opted out of dotnet test (<IsTestProject>false</IsTestProject> is set explicitly)" -ForegroundColor Yellow
+              Write-Host ""
+              continue
+            }
+            if (-not $isTestProject) {
+              Write-Host "::error file=$($testProj.FullName)::Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) and no explicit opt-out - a project under ./tests must either reference Microsoft.NET.Test.Sdk or set <IsTestProject>false</IsTestProject>."
+              exit 1
+            }
             
             foreach ($fw in $frameworks) {
               if ([string]::IsNullOrWhiteSpace($fw)) {
@@ -219,6 +267,7 @@ jobs:
                 
                 # When framework cannot be determined, run tests once without specifying --framework.
                 # Collect coverage in this case to avoid missing data due to unknown TFM.
+                $testLog = [System.IO.Path]::GetTempFileName()
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --no-build `
@@ -226,11 +275,15 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
+                }
+                if (Test-ZeroTestsRan $testLog) {
+                  Write-Host "::error file=$($testProj.FullName)::Zero tests ran (no explicit TargetFramework) - the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the release instead."
+                  exit 1
                 }
                 
                 continue
@@ -274,18 +327,19 @@ jobs:
                 exit $LASTEXITCODE
               }
 
-              # vstest prints "Total: N" at verbosity=minimal and "Total tests: N" at
-              # verbosity=normal; MTP prints "total: N".
-              $testOutput = Get-Content $testLog -Raw
-              Remove-Item $testLog -Force -ErrorAction SilentlyContinue
-              if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              if (Test-ZeroTestsRan $testLog) {
                 Write-Host "::error file=$($testProj.FullName)::Zero tests ran for $fw - the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the release instead."
                 exit 1
               }
             }
+            $ranProjectCount++
             Write-Host ""
           }
-          Write-Host "✅ All framework tests passed" -ForegroundColor Green
+          if ($ranProjectCount -eq 0) {
+            Write-Error "❌ No test project ran - every project under ./tests was skipped. Release requires tests to validate quality."
+            exit 1
+          }
+          Write-Host "✅ All framework tests passed ($ranProjectCount test project(s))" -ForegroundColor Green
 
       - name: Verify coverage threshold
         shell: pwsh
