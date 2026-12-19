@@ -13,7 +13,8 @@ name: AOT / Trim Smoke
 #
 # Which projects: EVERY project under src/ or tests/ whose MSBuild-evaluated PublishAot
 # is true (fleet standard, standards/aot-smoke.md). Each is published and its native
-# binary run; a publish error or a non-zero exit fails the job. The job names stay
+# binary run; a publish error, a non-zero exit or a run with no tests fails the job, and so
+# does finding no such project at all. The job names stay
 # "PublishAot linux-x64 + run" / "PublishAot linux-arm64 + run" because the x64 one is
 # a required status check on main.
 
@@ -83,11 +84,13 @@ jobs:
               printf '%s\n' "$proj" >> "$list"
             fi
           done < <(git ls-files 'src/*.csproj' 'src/**/*.csproj' 'tests/*.csproj' 'tests/**/*.csproj')
+          # Fail closed: this repository has *.Tests.Aot projects, so finding none means the
+          # discovery broke (or the projects lost PublishAot), not that there is nothing to prove.
           if [ -s "$list" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No project under src/ or tests/ sets PublishAot=true - nothing to publish; passing."
-            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::error::No project under src/ or tests/ sets PublishAot=true - nothing was published or run, so this check proves nothing."
+            exit 1
           fi
 
       # The runner image normally ships clang and zlib1g-dev, so apt is skipped when both are
@@ -137,10 +140,18 @@ jobs:
               continue
             fi
             echo "== run $bin =="
-            if "$bin" < /dev/null; then
-              echo "$proj: native binary exited 0 on $RID."
+            # The xUnit v3 native runner exits 0 when it runs no tests (its summary then reads
+            # "Total: 0"), so an exit code alone would pass a binary whose tests were all lost.
+            log="$RUNNER_TEMP/aot/$RID/$name.log"
+            if "$bin" < /dev/null 2>&1 | tee "$log"; then
+              if grep -Eq 'Total: [1-9][0-9]*' "$log"; then
+                echo "$proj: native binary exited 0 on $RID."
+              else
+                echo "::error file=$proj::Native binary ran no tests on $RID (no non-zero 'Total:' in its summary)"
+                failed=1
+              fi
             else
-              rc=$?
+              rc=${PIPESTATUS[0]}
               echo "::error file=$proj::Native binary exited $rc on $RID"
               failed=1
             fi
@@ -193,11 +204,13 @@ jobs:
               printf '%s\n' "$proj" >> "$list"
             fi
           done < <(git ls-files 'src/*.csproj' 'src/**/*.csproj' 'tests/*.csproj' 'tests/**/*.csproj')
+          # Fail closed: this repository has *.Tests.Aot projects, so finding none means the
+          # discovery broke (or the projects lost PublishAot), not that there is nothing to prove.
           if [ -s "$list" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::No project under src/ or tests/ sets PublishAot=true - nothing to publish; passing."
-            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::error::No project under src/ or tests/ sets PublishAot=true - nothing was published or run, so this check proves nothing."
+            exit 1
           fi
 
       # The runner image normally ships clang and zlib1g-dev, so apt is skipped when both are
@@ -247,10 +260,18 @@ jobs:
               continue
             fi
             echo "== run $bin =="
-            if "$bin" < /dev/null; then
-              echo "$proj: native binary exited 0 on $RID."
+            # The xUnit v3 native runner exits 0 when it runs no tests (its summary then reads
+            # "Total: 0"), so an exit code alone would pass a binary whose tests were all lost.
+            log="$RUNNER_TEMP/aot/$RID/$name.log"
+            if "$bin" < /dev/null 2>&1 | tee "$log"; then
+              if grep -Eq 'Total: [1-9][0-9]*' "$log"; then
+                echo "$proj: native binary exited 0 on $RID."
+              else
+                echo "::error file=$proj::Native binary ran no tests on $RID (no non-zero 'Total:' in its summary)"
+                failed=1
+              fi
             else
-              rc=$?
+              rc=${PIPESTATUS[0]}
               echo "::error file=$proj::Native binary exited $rc on $RID"
               failed=1
             fi
