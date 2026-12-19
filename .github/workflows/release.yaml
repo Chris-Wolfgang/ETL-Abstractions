@@ -908,6 +908,19 @@ jobs:
           fi
 
           fail=0
+
+          # The loop below checks each .snupkg that exists. A package whose symbol
+          # package was never produced (IncludeSymbols or SymbolPackageFormat lost in
+          # one csproj, DebugType=embedded) has no .snupkg to loop over, so check the
+          # other direction first: every runtime .nupkg must have its .snupkg.
+          for nupkg in packages/*.nupkg; do
+            [ -e "$nupkg" ] || continue
+            if [ ! -f "${nupkg%.nupkg}.snupkg" ]; then
+              echo "::error::No .snupkg beside $nupkg - this package would publish without symbols."
+              fail=1
+            fi
+          done
+
           for snupkg in $snupkgs; do
             echo "::group::$snupkg"
             work=$(mktemp -d)
