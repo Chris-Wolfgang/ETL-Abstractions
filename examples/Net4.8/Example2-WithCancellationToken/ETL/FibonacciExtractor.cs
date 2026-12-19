@@ -41,7 +41,7 @@ namespace Example2_WithCancellationToken.ETL
             for (var x = 0; x < 10; ++x)
             {
                 // Throw exception if cancellation is requested
-                // See Example3-ExtractorWithGracefulCancellation for a more graceful cancellation approach
+                // See Example3-WithGracefulCancellation for a more graceful cancellation approach
                 token.ThrowIfCancellationRequested();
 
                 Console.WriteLine($"Extracting Fibonacci number {x + 1}: {current}");

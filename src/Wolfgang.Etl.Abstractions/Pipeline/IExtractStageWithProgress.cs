@@ -21,7 +21,7 @@ public interface IExtractStageWithProgress<TSource, out TProgress> : IExtractSta
     /// a plain <see cref="IExtractStage{TSource}"/> — progress can only be set once.
     /// </summary>
     /// <param name="progress">The progress sink to forward reports to.</param>
-    /// <returns>The same stage, typed as <see cref="IExtractStage{TSource}"/>.</returns>
+    /// <returns>A stage with the progress sink attached, typed as <see cref="IExtractStage{TSource}"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="progress"/> is <see langword="null"/>.</exception>
     IExtractStage<TSource> WithProgress(IProgress<TProgress> progress);
 }
