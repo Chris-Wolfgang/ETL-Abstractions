@@ -357,7 +357,7 @@ public class FaultyTransformer<T> : TransformerBase<T, T, Report>
                     // attached to the caller's timer, so the handler checks before reporting (#1458).
                     if (_elapsedHandler is not null)
                     {
-                        _currentProgress!.Report(CreateProgressReport());
+                        _currentProgress.Report(CreateProgressReport());
                     }
                 };
                 _progressTimer.Elapsed += _elapsedHandler;
