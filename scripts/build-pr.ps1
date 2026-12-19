@@ -136,6 +136,10 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
         }
     }
     else {
+        # Projects whose tests actually ran. Every skip below (no TFMs, no compatible
+        # TFM, not a test project) is per project, so without this count a tree where
+        # every project is skipped would run nothing and still print "All tests passed".
+        $ranProjectCount = 0
         foreach ($testProj in $testProjects) {
             Write-Host ""
             Write-Host "Testing: $($testProj.FullName)" -ForegroundColor White
@@ -225,7 +229,10 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                 $testOutput = Get-Content $testLog -Raw
                 Remove-Item $testLog -Force -ErrorAction SilentlyContinue
                 # verbosity=normal prints "Total tests: N"; minimal (pr.yaml) prints "Total: N" — accept both.
-                if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total(?: tests)?:\s*[1-9][0-9]*') {
+                # Get-Content -Raw returns $null for an empty log, and both -match and
+                # -notmatch on $null are false, so an empty log must be checked first or
+                # a run that printed nothing would pass.
+                if ([string]::IsNullOrWhiteSpace($testOutput) -or $testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total(?: tests)?:\s*[1-9][0-9]*') {
                     Write-Fail "  Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?)"
                     $failed += "Tests (${fw}: zero ran)"
                     break
@@ -233,9 +240,20 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             }
 
             if ($failed.Count -gt 0) { break }
+            $ranProjectCount++
         }
 
-        if ($failed.Count -eq 0) {
+        if ($failed.Count -eq 0 -and $ranProjectCount -eq 0) {
+            $srcHasProjects = @(Get-ChildItem -Path './src' -Recurse -File -Include '*.csproj','*.vbproj','*.fsproj' -ErrorAction SilentlyContinue).Count -gt 0
+            if ($srcHasProjects) {
+                Write-Fail "No test project ran — every project under ./tests was skipped, but ./src contains projects. Refusing to report a pass with zero tests run (pr.yaml fails its test stages the same way)."
+                $failed += "Tests (no test project ran)"
+            }
+            else {
+                Write-Host "No test project ran and no ./src projects — nothing to test (template-pack / in-dev shape)."
+            }
+        }
+        elseif ($failed.Count -eq 0) {
             Write-Pass "All tests passed"
         }
     }
@@ -369,8 +387,21 @@ if (-not $SkipSecurity) {
         # fails, whatever its severity; a false positive is excluded as narrowly as it can be -
         # by rule id, by glob, or inline on the line - never by lowering the bar. These exclusions
         # MUST stay in step with pr.yaml, or a local run disagrees with CI.
-        $findings = @($results -split "`n" | Where-Object { $_ -match '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+' })
-        if ($findings.Count -gt 0) {
+        $findingPattern = '^.+:\d+:\d+:\d+:\d+ \[[A-Za-z]+\] DS\d+'
+        $findings = @($results -split "`n" | Where-Object { $_ -match $findingPattern })
+        # The only other line the text format writes is the guidance link after the
+        # findings. Any other non-blank line means the output format changed and the
+        # finding count can no longer be trusted (a changed line shape would count as
+        # zero findings), so it fails the gate too, as in pr.yaml.
+        $unrecognised = @($results -split "`n" | Where-Object {
+            $_.Trim() -and $_ -notmatch $findingPattern -and $_ -notmatch '^For guidance on reported issues visit '
+        })
+        if ($unrecognised.Count -gt 0) {
+            Write-Host $results
+            Write-Fail "devskim-results.txt has lines that are neither a finding nor the guidance link - the DevSkim output format changed, so findings cannot be counted"
+            $failed += "DevSkim"
+        }
+        elseif ($findings.Count -gt 0) {
             Write-Host $results
             Write-Fail "DevSkim reported $($findings.Count) finding(s) - every finding fails this gate"
             $failed += "DevSkim"
@@ -381,7 +412,11 @@ if (-not $SkipSecurity) {
         Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
     else {
-        Write-Pass "No security issues found"
+        # DevSkim writes the file even when it finds nothing (it is then empty), so a
+        # missing file means the scan did not write where this step reads - a failure,
+        # as in pr.yaml, not a clean scan.
+        Write-Fail "devskim-results.txt was not written - the DevSkim scan cannot be evaluated"
+        $failed += "DevSkim"
     }
 }
 

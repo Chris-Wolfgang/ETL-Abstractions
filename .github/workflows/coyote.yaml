@@ -148,4 +148,13 @@ jobs:
         # each [Fact] drives a TestingEngine under controlled scheduling and fails on any bug.
         env:
           COYOTE_REWRITTEN: '1'
-        run: dotnet test "$PROJECT/Wolfgang.Etl.TestKit.Tests.Concurrency.csproj" -c Release --no-build --logger "console;verbosity=normal"
+        run: |
+          set -o pipefail
+          # dotnet test exits 0 when the adapter discovers no tests, so require a
+          # non-zero total, as the pr.yaml test stages do.
+          test_log=$(mktemp)
+          dotnet test "$PROJECT/Wolfgang.Etl.TestKit.Tests.Concurrency.csproj" -c Release --no-build --logger "console;verbosity=normal" 2>&1 | tee "$test_log"
+          if grep -q "No test is available" "$test_log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$test_log"; then
+            echo "::error::Zero tests ran in $PROJECT - the test adapter found nothing to execute, so no schedule was explored."
+            exit 1
+          fi

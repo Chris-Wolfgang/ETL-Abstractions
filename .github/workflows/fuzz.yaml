@@ -65,10 +65,19 @@ jobs:
           failed=0
           for project in "${projects[@]}"; do
             echo "::group::Fuzz sweep: $project"
-            if ! dotnet test "$project" -c Release --logger "console;verbosity=detailed" 2>&1 | tee -a fuzz-output.txt; then
+            # dotnet test exits 0 when the adapter discovers no tests, so a project that
+            # lost its tests (runner package bump, TFM change) would sweep nothing and
+            # pass. Keep this project's own log and require a non-zero total, as the
+            # pr.yaml test stages do.
+            project_log=$(mktemp)
+            if ! dotnet test "$project" -c Release --logger "console;verbosity=detailed" 2>&1 | tee -a fuzz-output.txt "$project_log"; then
               echo "::error::Fuzz sweep failed in $project"
               failed=1
+            elif grep -q "No test is available" "$project_log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$project_log"; then
+              echo "::error::Zero tests ran in $project - the test adapter found nothing to execute, so the sweep tested nothing."
+              failed=1
             fi
+            rm -f "$project_log"
             echo "::endgroup::"
           done
           exit "$failed"
