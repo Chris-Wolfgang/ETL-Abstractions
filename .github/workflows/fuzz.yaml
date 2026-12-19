@@ -2,8 +2,8 @@ name: Fuzz
 
 # Continuous fuzz sweep (#196). The unit suite runs the same CsCheck properties
 # at ~1000 cases per PR (seconds); this scheduled workflow runs them at a far
-# higher case count to surface rare edge cases, and auto-files an issue if a
-# property is falsified. CsCheck prints a replayable seed on failure, so the
+# higher case count to surface rare edge cases, and auto-files an issue (or comments
+# on the open one) if the sweep fails. CsCheck prints a replayable seed on failure, so the
 # reported case can be pinned as a deterministic regression in the unit suite.
 
 on:
@@ -91,22 +91,42 @@ jobs:
           retention-days: 30
 
       - name: File issue on failure
+        # failure() is also true when checkout, setup-dotnet or restore broke before any
+        # property ran, so the title says which of the two happened. A failure while an
+        # earlier one of the same kind is still open is added to that issue as a comment
+        # instead of opening a new issue every week.
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SWEEP_OUTCOME: ${{ steps.fuzz.outcome }}
         run: |
-          # CsCheck prints a replayable seed in the failure output; the issue body
-          # carries the log tail so the seed can be pinned as a regression.
+          if [ "$SWEEP_OUTCOME" = "failure" ]; then
+            # CsCheck prints a replayable seed in the failure output; the issue body
+            # carries the log tail so the seed can be pinned as a regression.
+            prefix="Fuzz sweep failed"
+            summary="The scheduled fuzz sweep failed: a property was falsified, a fuzz project did not build, or one ran no tests. The log tail below shows which."
+          else
+            prefix="Fuzz sweep could not run"
+            summary="The scheduled fuzz sweep did not run: a step before it (checkout, .NET setup) failed, so no property was tested. This is not a falsified property."
+          fi
           {
-            echo "The scheduled fuzz sweep falsified a property."
+            echo "$summary"
             echo ""
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo ""
-            echo '```'
-            tail -c 4000 fuzz-output.txt || true
-            echo '```'
-          } > issue-body.txt
-          gh issue create \
-            --title "Fuzz sweep falsified a property ($(date -u +%Y-%m-%d))" \
-            --label bug \
-            --body-file issue-body.txt
+            if [ -s fuzz-output.txt ]; then
+              echo ""
+              echo '```'
+              tail -c 4000 fuzz-output.txt || true
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/issue-body.txt"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$prefix\" in:title" \
+                       --json number,title --jq "[.[] | select(.title | startswith(\"$prefix (\"))][0].number // empty")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue-body.txt"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "$prefix ($(date -u +%Y-%m-%d))" \
+              --label bug \
+              --body-file "$RUNNER_TEMP/issue-body.txt"
+          fi
