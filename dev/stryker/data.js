@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797142868208,
+  "lastUpdate": 1797747905883,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "Mutation score": [
@@ -511,6 +511,48 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.TestKit.Tests.Unit)",
             "value": 98.93,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "f1a5faa683ad3de5fc1f68292d32f4bf1f349460",
+          "message": "docs(release): describe the tag-push, draft-then-publish release flow (#1602)\n\nrelease.yaml now runs on `push: tags: ['v*']`, attaches the assets to a\ndraft release and publishes it last (the protected-only workflow PR).\nUpdate the docs that still said to click \"Publish release\" or that it\nruns on `release: published`:\n- RELEASE-WORKFLOW-SETUP.md: CLI and UI-draft-first flows, never click\n  Publish release, the Immutable releases setting, re-push-the-tag\n  recovery, a troubleshooting entry for the guard steps, the renamed\n  attach job, and the architecture diagram's entry point;\n- DOCFX-VERSION-PICKER.md and the Abstractions package README: trigger\n  wording;\n- both READMEs: drop `event=release` from the release badge, since runs\n  are now `push` events (matches ETL-Transformers#919).\n\nRefs #1033\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-20T02:42:34Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/f1a5faa683ad3de5fc1f68292d32f4bf1f349460"
+        },
+        "date": 1797747901332,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Abstractions.Tests.Unit)",
+            "value": 98.67,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit)",
+            "value": 96.55,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.TestKit.Tests.Unit)",
+            "value": 97.15,
+            "unit": "%"
+          },
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.TestKit.Xunit.Tests.Unit)",
+            "value": 32.04,
             "unit": "%"
           }
         ]
