@@ -5,7 +5,7 @@ Interface and base classes for building ETLs
 [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.Abstractions.svg?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/)
 [![Downloads](https://img.shields.io/nuget/dt/Wolfgang.Etl.Abstractions.svg?logo=nuget&label=downloads)](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/)
 [![PR build](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/pr.yaml?event=pull_request&label=PR%20build&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/pr.yaml)
-[![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/release.yaml?event=release&label=release&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/release.yaml)
+[![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/release.yaml?label=release&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/release.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Chris-Wolfgang/ETL-Abstractions/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-Multi--Targeted-purple.svg)](https://dotnet.microsoft.com/)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions)
@@ -305,7 +305,7 @@ docfx build     # Build HTML documentation
 # (the release/docs workflow publishes it to the gh-pages branch)
 ```
 
-The documentation is deployed to GitHub Pages when a GitHub Release is published (through `release.yaml`) or when a maintainer runs `docfx.yaml` manually. A push to `main` alone does not deploy the documentation.
+The documentation is deployed to GitHub Pages when a `v*` release tag is pushed (through `release.yaml`) or when a maintainer runs `docfx.yaml` manually. A push to `main` alone does not deploy the documentation.
 
 **Local Preview:**
 ```bash
