@@ -8,8 +8,8 @@ using Xunit;
 namespace Wolfgang.Etl.TestKit.Xunit;
 
 /// <summary>
-/// Abstract base class providing opt-in xUnit idempotency contract tests for any type that
-/// implements <see cref="IExtractWithProgressAsync{TSource, TProgress}"/>.
+/// Abstract base class providing opt-in xUnit idempotency contract tests for any extractor that
+/// derives from <see cref="ExtractorBase{TSource, TProgress}"/>.
 /// </summary>
 /// <typeparam name="TSut">
 /// The type under test. Must implement

@@ -400,16 +400,17 @@ public abstract class TransformerBase<TSource, TDestination, TProgress>
             // ConfiguredCancelableAsyncEnumerable, which Microsoft.Coyote cannot control, so the Coyote
             // dispose-race test could not run. MoveNextAsync().ConfigureAwait(false) keeps the same
             // no-context continuation (the #363 deadlock fix) as a ConfiguredValueTaskAwaitable Coyote controls.
-            var enumerator = WrapWorkerExecution(ct => TransformWorkerAsync(items, ct), token).GetAsyncEnumerator(token);
+            var enumerator = outcome.GetEnumerator(() => WrapWorkerExecution(ct => TransformWorkerAsync(items, ct), token), token);
             try
             {
-                // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host (no
-                // synchronization context), so the flipped mutant is unkillable (#452).
                 while (true)
                 {
                     bool moved;
                     try
                     {
+                        // Placed on this statement, not the loop, so it covers only the ConfigureAwait literal (#1433).
+                        // Stryker disable once Boolean : ConfigureAwait(false) vs (true) is equivalent under the test host (no
+                        // synchronization context), so the flipped mutant is unkillable (#452).
                         moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
                     }
                     catch
@@ -463,7 +464,7 @@ public abstract class TransformerBase<TSource, TDestination, TProgress>
     /// <param name="items">IAsyncEnumerable&lt;TSource&gt; - A list of 0 or more items to be transformed</param>
     /// <param name="token">A CancellationToken to observe while waiting for the task to complete.</param>
     /// <returns>
-    /// IAsyncEnumerable&lt;TDestination&gt; - The result may be an empty sequence if no data is available or if the transformation fails.
+    /// IAsyncEnumerable&lt;TDestination&gt; - The sequence is empty when no data is available; a failure surfaces as an exception during enumeration (see <c>ErrorPolicy</c> for per-item handling).
     /// </returns>
     protected abstract IAsyncEnumerable<TDestination> TransformWorkerAsync(IAsyncEnumerable<TSource> items, CancellationToken token);
 

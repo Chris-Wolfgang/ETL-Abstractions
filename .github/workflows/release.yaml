@@ -1,9 +1,22 @@
-name: Release on Published Release
+name: Release on Tag Push
 
 
+# Dual trigger (repo-template#340). The tag push is the real entry point for BOTH supported flows:
+#   CLI-first: `git push origin vX.Y.Z` - the workflow creates the release as a
+#              draft, attaches the assets and publishes it.
+#   UI-first:  save a DRAFT release in the UI (curate the notes), then push the
+#              tag - the workflow finds the draft by tag, attaches the assets,
+#              appends the generated notes and publishes it.
+# GitHub does not run workflows for the `created` activity of a draft release, and
+# a draft has no tag yet, so a UI draft on its own never starts a run; `created`
+# only reaches this workflow when someone clicks "Publish release" directly in
+# the UI, which the guard in validate-release refuses (assets cannot be attached
+# to an immutable release once it is published).
 on:
+  push:
+    tags: ['v*']
   release:
-    types: [published]
+    types: [created]
 
 permissions:
   contents: read  # Default to read-only; individual jobs declare write where required
@@ -19,10 +32,12 @@ env:
   CODECOV_TEST_MINIMUM: 100
 
 concurrency:
-  # Serialize releases so a duplicate / re-published Release event can't run two
-  # publish pipelines against NuGet and gh-pages at once. Never cancel an
+  # Serialize releases so a tag push and a Release event for the same tag can't run
+  # two publish pipelines against NuGet and gh-pages at once. Never cancel an
   # in-flight release — a half-published package family is worse than a queued one.
-  group: release-${{ github.event.release.tag_name || github.ref }}
+  # `github.ref_name` is the tag for both triggers: a tag push's ref is the tag, and a
+  # release event's GITHUB_REF is `refs/tags/<tag_name>`.
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +48,46 @@ jobs:
     timeout-minutes: 30
     if: github.repository != 'Chris-Wolfgang/repo-template'
     steps:
+      # A `release` event only reaches this workflow for a release that was NOT saved
+      # as a draft (GitHub skips `created` for drafts), i.e. "Publish release" was
+      # clicked directly in the UI. The release is already published - and immutable
+      # when the repository setting is on - so no assets can be attached any more.
+      # Fail here, before anything is built or pushed to NuGet, with the fix spelled out.
+      - name: Refuse releases published directly in the UI
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          EVENT_ACTION: ${{ github.event.action }}
+          RELEASE_IS_DRAFT: ${{ github.event.release.draft }}
+        run: |
+          echo "::error::Release '${GITHUB_REF_NAME}' was published directly in the GitHub UI (release.${EVENT_ACTION}, draft=${RELEASE_IS_DRAFT})."
+          echo "::error::This workflow publishes the release itself so the assets can be attached first. Use one of:"
+          echo "::error::  - CLI flow: 'git push origin ${GITHUB_REF_NAME}' with no release created in the UI, or"
+          echo "::error::  - UI flow:  'Save draft' in the UI (do NOT click 'Publish release'), then push the tag."
+          echo "::error::See repo-template issue #340 for the design."
+          exit 1
+
+      # Clicking "Publish release" in the UI with a new tag ALSO pushes that tag, so a
+      # tag-push run starts next to the refused `release` run above. Without this check
+      # it would build and push to NuGet, and only fail at the asset upload because the
+      # release is already published. Stop it here instead. With `contents: read` the API
+      # hides draft releases, so a saved UI draft (the supported flow) reads as "no
+      # release" and passes.
+      - name: Refuse a tag whose release is already published
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if is_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2>/dev/null) && [ "$is_draft" = "false" ]; then
+            echo "::error::Release '${GITHUB_REF_NAME}' is already published, so this run cannot attach its assets. It was most likely published directly in the UI."
+            echo "::error::Delete the release and the tag, then push the tag again (optionally after saving a DRAFT release in the UI). See repo-template issue #340."
+            exit 1
+          fi
+          echo "No published release for ${GITHUB_REF_NAME}; continuing."
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,7 +96,7 @@ jobs:
       - name: Validate release tag matches csproj version
         shell: pwsh
         env:
-          RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
+          RELEASE_TAG_NAME: ${{ github.ref_name }}
         run: |
           # Strip leading 'v' or 'v.' from the tag (v0.3.0 -> 0.3.0, v.0.1.0 -> 0.1.0)
           $tagName = $env:RELEASE_TAG_NAME
@@ -106,12 +161,37 @@ jobs:
       - name: Run multi-framework tests with coverage
         shell: pwsh
         run: |
-          $testProjects = Get-ChildItem -Path './tests' -Recurse -Filter '*Test*.csproj'
+          # Every project under tests/, as pr.yaml selects them; which of them run tests is
+          # decided below from MSBuild's IsTestProject, not from the file name (an AOT smoke
+          # executable or a Coyote harness under tests/ is named *Test* too).
+          $testProjects = @(Get-ChildItem -Path './tests' -Recurse -File -Include '*.csproj','*.vbproj','*.fsproj' -ErrorAction SilentlyContinue)
           
           if ($testProjects.Count -eq 0) {
             Write-Error "❌ No test projects found - release requires tests to validate quality"
             exit 1
           }
+
+          # `dotnet test` exits 0 when the runner finds NO tests, so a run counts only when
+          # its output reports a non-zero total (vstest prints "Total: N" at
+          # verbosity=minimal and "Total tests: N" at verbosity=normal; MTP prints
+          # "total: N"). Get-Content -Raw returns $null for an empty log, and both -match
+          # and -notmatch on $null are false, so an empty log is checked first: a run that
+          # printed nothing ran nothing.
+          function Test-ZeroTestsRan([string]$LogPath) {
+            $output = Get-Content $LogPath -Raw
+            Remove-Item $LogPath -Force -ErrorAction SilentlyContinue
+            return [string]::IsNullOrWhiteSpace($output) -or $output -match 'No test is available' -or $output -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*'
+          }
+
+          # Projects whose tests ran; checked after the loop.
+          $ranProjectCount = 0
+
+          # Test assemblies that ran with the coverage collector attached. "Verify coverage
+          # threshold" requires a coverage row for each, as pr.yaml Stages 1-3 do, so an
+          # assembly whose coverage was never collected fails instead of dropping out of the
+          # gate. Named by the same rule that gate uses to recognise test assemblies.
+          $ranWithCoverageFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          Set-Content -Path $ranWithCoverageFile -Value @()
           
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
@@ -212,6 +292,37 @@ jobs:
             }
             
             Write-Host "Detected frameworks: $($frameworks -join ', ')" -ForegroundColor Cyan
+            $collectedCoverage = $false
+
+            # Only projects that really run tests, decided as pr.yaml Stages 4 and 5 decide
+            # it: IsTestProject=true runs; an explicit IsTestProject=false (an AOT smoke
+            # executable, a Coyote harness run by coyote.yaml) is skipped; otherwise a
+            # Microsoft.NET.Test.Sdk reference marks a test project. A project with neither
+            # fails the release: a test project that lost its Test.Sdk reference must not
+            # drop out of validation silently. IsTestProject comes from Test.Sdk's props,
+            # imported per TFM after restore, so it is evaluated per TFM.
+            $isTestProject = $false
+            $optedOut = $false
+            foreach ($fw in $frameworks) {
+              $fwArgs = @()
+              if ($fw) { $fwArgs = @("-p:TargetFramework=$fw") }
+              $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release @fwArgs -getProperty:IsTestProject 2>$null |
+                Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+              $isTest = ("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim()
+              if ($isTest -ieq 'true') { $isTestProject = $true; break }
+              if ($isTest -ieq 'false') { $optedOut = $true; break }
+              $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release @fwArgs -getItem:PackageReference 2>$null | Out-String)
+              if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
+            }
+            if ($optedOut) {
+              Write-Host "⊘ Skipping: opted out of dotnet test (<IsTestProject>false</IsTestProject> is set explicitly)" -ForegroundColor Yellow
+              Write-Host ""
+              continue
+            }
+            if (-not $isTestProject) {
+              Write-Host "::error file=$($testProj.FullName)::Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) and no explicit opt-out - a project under ./tests must either reference Microsoft.NET.Test.Sdk or set <IsTestProject>false</IsTestProject>."
+              exit 1
+            }
             
             foreach ($fw in $frameworks) {
               if ([string]::IsNullOrWhiteSpace($fw)) {
@@ -219,6 +330,7 @@ jobs:
                 
                 # When framework cannot be determined, run tests once without specifying --framework.
                 # Collect coverage in this case to avoid missing data due to unknown TFM.
+                $testLog = [System.IO.Path]::GetTempFileName()
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --no-build `
@@ -226,12 +338,17 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
                 }
+                if (Test-ZeroTestsRan $testLog) {
+                  Write-Host "::error file=$($testProj.FullName)::Zero tests ran (no explicit TargetFramework) - the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the release instead."
+                  exit 1
+                }
+                $collectedCoverage = $true
                 
                 continue
               }
@@ -254,6 +371,7 @@ jobs:
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
                   --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
+                $collectedCoverage = $true
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -274,18 +392,23 @@ jobs:
                 exit $LASTEXITCODE
               }
 
-              # vstest prints "Total: N" at verbosity=minimal and "Total tests: N" at
-              # verbosity=normal; MTP prints "total: N".
-              $testOutput = Get-Content $testLog -Raw
-              Remove-Item $testLog -Force -ErrorAction SilentlyContinue
-              if ($testOutput -match 'No test is available' -or $testOutput -notmatch '(?i)total( tests)?:\s*[1-9][0-9]*') {
+              if (Test-ZeroTestsRan $testLog) {
                 Write-Host "::error file=$($testProj.FullName)::Zero tests ran for $fw - the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the release instead."
                 exit 1
               }
             }
+            $ranProjectCount++
+            if ($collectedCoverage) {
+              $asmMatch = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+              Add-Content -Path $ranWithCoverageFile -Value $(if ($asmMatch.Success) { $asmMatch.Groups[1].Value.Trim() } else { $testProj.BaseName })
+            }
             Write-Host ""
           }
-          Write-Host "✅ All framework tests passed" -ForegroundColor Green
+          if ($ranProjectCount -eq 0) {
+            Write-Error "❌ No test project ran - every project under ./tests was skipped. Release requires tests to validate quality."
+            exit 1
+          }
+          Write-Host "✅ All framework tests passed ($ranProjectCount test project(s))" -ForegroundColor Green
 
       - name: Verify coverage threshold
         shell: pwsh
@@ -359,6 +482,23 @@ jobs:
           if (-not $coverageFound) {
             Write-Error "❌ Failed to parse coverage data from Summary.txt - cannot enforce threshold"
             exit 1
+          }
+
+          # Every test assembly that ran with the collector attached (recorded by the test
+          # step) must have a row: a missing row means its coverage was never collected, and
+          # the loop above gates only the rows that are present. Mirrors pr.yaml Stage 1.
+          $ranWithCoverageFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          if (-not (Test-Path $ranWithCoverageFile)) {
+            Write-Error "❌ $ranWithCoverageFile is missing - cannot tell which test assemblies must have coverage"
+            exit 1
+          }
+          foreach ($asm in @(Get-Content $ranWithCoverageFile | Where-Object { $_.Trim() } | Sort-Object -Unique)) {
+            $hasRow = @($summaryContent | Where-Object { $_ -match "^$([regex]::Escape($asm))\s" }).Count -gt 0
+            if (-not $hasRow) {
+              Write-Host "Checking test module: '$asm' - Coverage: none collected" -ForegroundColor Cyan
+              Write-Host "  ❌ FAIL: tests ran but no coverage was recorded (is coverlet.collector referenced?)" -ForegroundColor Red
+              $failedModules += "$asm (no coverage data)"
+            }
           }
           
           if ($failedModules.Count -gt 0) {
@@ -484,7 +624,7 @@ jobs:
         if: steps.check-packages.outputs.has-packages == 'true'
         shell: bash
         env:
-          TAG_NAME: ${{ github.event.release.tag_name }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           sums="nuget-packages/SHA256SUMS.txt"
@@ -823,6 +963,19 @@ jobs:
           fi
 
           fail=0
+
+          # The loop below checks each .snupkg that exists. A package whose symbol
+          # package was never produced (IncludeSymbols or SymbolPackageFormat lost in
+          # one csproj, DebugType=embedded) has no .snupkg to loop over, so check the
+          # other direction first: every runtime .nupkg must have its .snupkg.
+          for nupkg in packages/*.nupkg; do
+            [ -e "$nupkg" ] || continue
+            if [ ! -f "${nupkg%.nupkg}.snupkg" ]; then
+              echo "::error::No .snupkg beside $nupkg - this package would publish without symbols."
+              fail=1
+            fi
+          done
+
           for snupkg in $snupkgs; do
             echo "::group::$snupkg"
             work=$(mktemp -d)
@@ -922,6 +1075,13 @@ jobs:
           user: Chris-Wolfgang
 
       - name: Publish to NuGet
+        # A package version can be pushed only once. If it is already on nuget.org (a re-run after
+        # a later job failed), the step compares that package's contents with the one this run
+        # packed: identical (a "Re-run failed jobs" re-run, which reuses this run's artifact) is
+        # skipped; different (a full re-run repacks, and every pack stamps new entry times) fails
+        # the job, so the attestation and release assets below never describe bytes other than
+        # the ones nuget.org serves (#1492). nuget.org adds its repository signature
+        # (.signature.p7s) to every package, so that entry is left out of the comparison.
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
@@ -932,18 +1092,69 @@ jobs:
             Write-Warning "No .nupkg files found - nothing to publish"
             exit 0
           }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          # id and version from the package's own .nuspec, lower-cased as the flat container wants them.
+          function Get-PackageIdentity([string]$Path) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+            try {
+              $entry = @($zip.Entries | Where-Object { $_.FullName -notmatch '/' -and $_.FullName -like '*.nuspec' })[0]
+              $reader = [System.IO.StreamReader]::new($entry.Open())
+              try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+              return @{ Id = $nuspec.package.metadata.id.ToLowerInvariant(); Version = $nuspec.package.metadata.version.ToLowerInvariant() }
+            } finally { $zip.Dispose() }
+          }
+
+          # One line per zip entry (name, timestamp, SHA-256), without nuget.org's repository signature.
+          function Get-EntryDigest([string]$Path) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try {
+              $lines = foreach ($e in ($zip.Entries | Where-Object { $_.FullName -ne '.signature.p7s' } | Sort-Object FullName)) {
+                $stream = $e.Open()
+                try { $hash = [Convert]::ToHexString($sha.ComputeHash($stream)) } finally { $stream.Dispose() }
+                "$($e.FullName)|$($e.LastWriteTime.ToString('o'))|$hash"
+              }
+              return ($lines -join "`n")
+            } finally { $sha.Dispose(); $zip.Dispose() }
+          }
           
           foreach ($package in $packages) {
+            $identity = Get-PackageIdentity $package.FullName
+            $url = "https://api.nuget.org/v3-flatcontainer/$($identity.Id)/$($identity.Version)/$($identity.Id).$($identity.Version).nupkg"
+            $published = Join-Path $env:RUNNER_TEMP "published-$($package.Name)"
+            $status = 0
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $published -ErrorAction Stop
+              $status = 200
+            } catch {
+              if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+              if ($status -ne 404) {
+                Write-Host "::error::Could not check whether $($package.Name) is already on nuget.org ($url): $($_.Exception.Message)"
+                exit 1
+              }
+            }
+
+            if ($status -eq 200) {
+              if ((Get-EntryDigest $package.FullName) -ceq (Get-EntryDigest $published)) {
+                Write-Host "⏭️  $($package.Name) is already on nuget.org with the same contents - not pushing it again." -ForegroundColor Yellow
+                continue
+              }
+              Write-Host "::error::$($package.Name) is already on nuget.org with different contents: this run repacked it (a full re-run of a release that had already pushed). Attesting and attaching this run's bytes would describe a package nuget.org does not serve. Re-run only the failed jobs of the run that pushed it, or release a new version. See docs/RELEASE-WORKFLOW-SETUP.md."
+              exit 1
+            }
+
             Write-Host "📤 Publishing $($package.Name) to NuGet.org" -ForegroundColor Cyan
             
+            # No --skip-duplicate: a version the check above did not see (the flat container can lag
+            # a push by minutes) must fail here rather than pass without being compared.
             dotnet nuget push $package.FullName `
               --api-key $env:NUGET_API_KEY `
-              --source https://api.nuget.org/v3/index.json `
-              --skip-duplicate
+              --source https://api.nuget.org/v3/index.json
             
-            # Exit code 0 = success, 409 would be duplicate (handled by --skip-duplicate flag)
             if ($LASTEXITCODE -ne 0) {
-              Write-Error "❌ Failed to publish $($package.Name)"
+              Write-Error "❌ Failed to publish $($package.Name) (a 409 Conflict means it was pushed moments ago and is not on the flat container yet: wait, then re-run the failed jobs)"
               exit $LASTEXITCODE
             }
             
@@ -1089,17 +1300,20 @@ jobs:
     # to `$/.github/workflows/docfx.yaml` and drop the ignore when it does.
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]
     with:
-      version: ${{ github.event.release.tag_name }}
+      version: ${{ github.ref_name }}
 
-  # Attach NuGet packages and coverage report to the GitHub Release page
+  # Attach NuGet packages, provenance and coverage report to the GitHub Release,
+  # then publish it. The release is always a DRAFT while assets are attached - either
+  # one saved in the UI (found by tag) or one created here - because an immutable
+  # release accepts no asset changes once published.
   update-release-artifacts:
-    name: Attach Artifacts to Release
+    name: Attach Artifacts and Publish Release
     needs: [validate-release, pack-and-validate, publish-nuget]
     if: needs.pack-and-validate.outputs.has-packages == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write       # Required to upload assets to the GitHub Release
+      contents: write       # Required to create, upload assets to and publish the GitHub Release
       id-token: write       # OIDC token for the SLSA build-provenance attestation (#208)
       attestations: write   # Write the provenance to the repo's attestation store (#208)
     steps:
@@ -1136,18 +1350,77 @@ jobs:
         run: zip -r release-coverage.zip ./release-coverage
 
       # `gh` is pre-installed on the runner, so no third-party action is needed
-      # to upload release assets (zizmor superfluous-actions).
-      - name: Attach artifacts to release
+      # to create the release or upload its assets (zizmor superfluous-actions).
+      # `gh release view/upload <tag>` also resolve a DRAFT by its tag (the CLI falls
+      # back to the draft list when /releases/tags/<tag> has no match), which is what
+      # lets the UI-first flow reuse the draft the maintainer curated.
+      - name: Attach artifacts to a draft release
+        id: draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG_NAME: ${{ github.event.release.tag_name }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           shopt -s nullglob
           files=(./nuget-packages/*.nupkg ./nuget-packages/*.snupkg ./nuget-packages/*.bom.json ./nuget-packages/SHA256SUMS.txt ./nuget-packages/BUILD-MANIFEST.txt)
           # nullglob only drops unmatched *patterns*; a literal name stays and would make
           # `gh release upload` fail, so add the coverage zip only when it exists.
           if [ -f release-coverage.zip ]; then files+=(release-coverage.zip); fi
-          echo "Uploading ${#files[@]} asset(s) to release $TAG_NAME"
-          gh release upload "$TAG_NAME" "${files[@]}" --clobber
+
+          prerelease_flag=()
+          case "$TAG_NAME" in *-*) prerelease_flag=(--prerelease) ;; esac
+
+          if gh release view "$TAG_NAME" --json databaseId,isDraft,body > release.json; then
+            if [ "$(jq -r '.isDraft' release.json)" != "true" ]; then
+              echo "::error::Release '$TAG_NAME' is already published, so its assets can no longer be changed."
+              echo "::error::Create the release as a DRAFT (or let this workflow create it on tag push) - see repo-template issue #340."
+              exit 1
+            fi
+            echo "Reusing the draft release for $TAG_NAME; uploading ${#files[@]} asset(s)"
+            gh release upload "$TAG_NAME" "${files[@]}" --clobber
+
+            # Keep the maintainer's curated notes and append the generated ones after
+            # them (softprops `append_body` semantics). The generated notes always end
+            # with a "Full Changelog" link, so its presence means they are already there.
+            if ! jq -e '.body | test("Full Changelog")' release.json > /dev/null; then
+              gh api "repos/$GH_REPO/releases/generate-notes" -f tag_name="$TAG_NAME" --jq '.body' > generated.md
+              jq -r '.body' release.json > body.md
+              if [ -s body.md ]; then printf '\n\n' >> body.md; fi
+              cat generated.md >> body.md
+              gh api "repos/$GH_REPO/releases/$(jq -r '.databaseId' release.json)" -X PATCH -F body=@body.md > /dev/null
+            fi
+          else
+            echo "No release for $TAG_NAME yet; creating a draft with ${#files[@]} asset(s)"
+            gh release create "$TAG_NAME" "${files[@]}" --draft --title "$TAG_NAME" --generate-notes "${prerelease_flag[@]}"
+          fi
+
+          gh release view "$TAG_NAME" --json databaseId,isPrerelease > release.json
+          echo "release-id=$(jq -r '.databaseId' release.json)" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$(jq -r '.isPrerelease' release.json)" >> "$GITHUB_OUTPUT"
+
+      # Immutability is a REPOSITORY setting (Settings > General > Releases, or
+      # `PUT /repos/{owner}/{repo}/immutable-releases`), not a per-release field: the
+      # Releases REST API exposes `immutable` read-only and accepts it on neither
+      # create nor update. Publishing the draft is therefore the moment the release
+      # becomes immutable, and the step reports whether it actually did.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+          RELEASE_ID: ${{ steps.draft.outputs.release-id }}
+          PRERELEASE: ${{ steps.draft.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          # Drafts and prereleases cannot be "latest", so only ask for it on a stable release.
+          make_latest=true
+          if [ "$PRERELEASE" = "true" ]; then make_latest=false; fi
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" -X PATCH -F draft=false -f make_latest="$make_latest" --jq '.html_url'
+
+          if [ "$(gh release view "$TAG_NAME" --json isImmutable --jq '.isImmutable')" = "true" ]; then
+            echo "::notice::Release $TAG_NAME is published and immutable."
+          else
+            echo "::warning::Release $TAG_NAME is published but NOT immutable - enable 'Immutable releases' in the repository settings (Settings > General > Releases) so future releases are."
+          fi
 

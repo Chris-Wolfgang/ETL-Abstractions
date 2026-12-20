@@ -6,7 +6,7 @@
 # S1133 flags [Obsolete] members as "do not forget to remove someday".
 # The base stages' obsolete setters (ReportingInterval / MaximumItemCount /
 # SkipItemCount) are intentional deprecation markers scheduled for the
-# 2026-12-15 removal wave (#484) — the whole point of `[Obsolete]` is that
+# removal wave tracked in #484 — the whole point of `[Obsolete]` is that
 # the deletion is scheduled for a future release, not for the next commit.
 [ExtractorBase.cs]
 dotnet_diagnostic.S1133.severity = none
@@ -20,8 +20,8 @@ dotnet_diagnostic.S1133.severity = none
 # S3427 ("signature overlaps … default parameter value can't be used") — the
 # `= null` default on the six options constructors is redundant next to the
 # parameterless constructor, but removing it changes the recorded public
-# signature. 0.26 ships with no API-surface change, so the defaults stay until
-# the 2026-12-15 removal wave (#636); delete these entries with them.
+# signature, so the defaults stay until the removal wave tracked in #636;
+# delete these entries with them.
 # Braces and the comma are glob metacharacters in a section header ({a,b} is an
 # alternation), so the brace-named files need them escaped or the section never matches.
 [ExtractorBase.cs]

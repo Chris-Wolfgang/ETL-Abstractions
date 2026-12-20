@@ -92,7 +92,7 @@ public class GuardParityTests
     [Fact]
     public void GuardExtractor_ReportingInterval_init_when_value_is_below_the_floor_throws_with_ParamName_ActualValue_and_the_runtime_message()
     {
-#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (2026-12-15)
+#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (#484)
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new GuardExtractor { ReportingInterval = 0 });
 #pragma warning restore CS0618
 
@@ -106,7 +106,7 @@ public class GuardParityTests
     [Fact]
     public void GuardLoader_MaximumItemCount_init_when_value_is_below_the_floor_throws_with_ParamName_ActualValue_and_the_runtime_message()
     {
-#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (2026-12-15)
+#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (#484)
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new GuardLoader { MaximumItemCount = 0 });
 #pragma warning restore CS0618
 
@@ -120,7 +120,7 @@ public class GuardParityTests
     [Fact]
     public void GuardTransformer_SkipItemCount_init_when_value_is_below_the_floor_throws_with_ParamName_ActualValue_and_the_runtime_message()
     {
-#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (2026-12-15)
+#pragma warning disable CS0618 // deliberately exercises the deprecated setter's guard until the setter is removed (#484)
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new GuardTransformer { SkipItemCount = -1 });
 #pragma warning restore CS0618
 
@@ -157,7 +157,7 @@ public class GuardParityTests
     {
         using var sut = new GuardExtractor();
 
-        var ex = Assert.Throws<ArgumentNullException>(() => sut.ExtractAsync(null!));
+        var ex = ThrowsArgumentNull(sut, static s => s.ExtractAsync(null!));
 
         Assert.Equal("progress", ex.ParamName);
     }
@@ -193,7 +193,7 @@ public class GuardParityTests
     {
         using var sut = new GuardTransformer();
 
-        var ex = Assert.Throws<ArgumentNullException>(() => sut.TransformAsync(null!));
+        var ex = ThrowsArgumentNull(sut, static s => s.TransformAsync(null!));
 
         Assert.Equal("items", ex.ParamName);
     }
@@ -236,4 +236,13 @@ public class GuardParityTests
         Assert.Empty(run.Items);
         Assert.Equal(0, Assert.Single(run.Reports).CurrentItemCount);
     }
+
+
+
+    /// <summary>
+    /// Runs <paramref name="call"/> on <paramref name="sut"/> and returns the <see cref="ArgumentNullException"/>
+    /// it throws. The stage is passed in rather than captured, so no lambda closes over a <c>using</c> variable.
+    /// </summary>
+    private static ArgumentNullException ThrowsArgumentNull<TStage>(TStage sut, Func<TStage, object> call) =>
+        Assert.Throws<ArgumentNullException>(() => call(sut));
 }
