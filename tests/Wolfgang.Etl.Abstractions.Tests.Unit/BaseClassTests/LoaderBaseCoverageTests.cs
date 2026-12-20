@@ -15,6 +15,21 @@ namespace Wolfgang.Etl.Abstractions.Tests.Unit.BaseClassTests;
 /// </summary>
 public sealed class LoaderBaseCoverageTests
 {
+    private static async IAsyncEnumerable<int> ItemsTickingAfter(int count, int tickAfter, RecordingTimer timer)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            if (i == tickAfter)
+            {
+                timer.RaiseElapsed();
+            }
+
+            yield return i;
+            await Task.Yield();
+        }
+    }
+
+
     private static async IAsyncEnumerable<int> Items(int count)
     {
         for (var i = 0; i < count; i++)
@@ -183,10 +198,11 @@ public sealed class LoaderBaseCoverageTests
         var loader = new TimedLoader(timer);
         var progress = new SynchronousProgress<EtlProgress>(p => reports.Add(p.CurrentItemCount));
 
-        await loader.LoadAsync(Items(6), progress);
-        timer.RaiseElapsed(); // simulate a scheduled tick
+        // The source ticks the timer mid-run, when the 4th item is requested, so the tick's own
+        // report (3) is distinguishable from the final report of 6 that every completed run sends.
+        await loader.LoadAsync(ItemsTickingAfter(6, tickAfter: 3, timer), progress);
 
-        Assert.Contains(6, reports);
+        Assert.Equal(new[] { 3, 6 }, reports);
     }
 
 

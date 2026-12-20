@@ -18,8 +18,14 @@ the job) when the mutation score drops below it.
 | `Wolfgang.Etl.Abstractions` | `tests/Wolfgang.Etl.Abstractions.Tests.Unit/stryker-config.json` | **80 %** | 80 | 90 |
 | `Wolfgang.Etl.TestKit` | `tests/Wolfgang.Etl.TestKit.Tests.Unit/stryker-config.json` | **70 %** | 70 | 90 |
 | `Wolfgang.Etl.ErrorPolicies` | `tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit/stryker-config.json` | **80 %** | 80 | 90 |
+| `Wolfgang.Etl.TestKit.Xunit` | `tests/Wolfgang.Etl.TestKit.Xunit.Tests.Unit/stryker-config.json` | **30 %** | 30 | 90 |
 
-`Wolfgang.Etl.TestKit.Xunit` has no configuration and is not mutation-tested.
+`Wolfgang.Etl.TestKit.Xunit` (the contract suites) scored 33.05 % when its configuration was added
+(2026-12-16, Stryker 5.0.0, local run: 350 killed / 704 survived / 6 timeout of 1060 tested). Its
+tests run each contract suite over compliant doubles only, so a mutant that weakens an assertion
+survives: nothing yet runs a contract against a deliberately non-compliant stage. The floor locks in
+today's score so a contract test that stops checking anything shows up; the survivors are the list
+of contract assertions that still need a broken-stage test (#1457).
 
 Scores for `Wolfgang.Etl.Abstractions`:
 
@@ -37,8 +43,10 @@ A current score for `Wolfgang.Etl.TestKit` is not recorded here; read it from th
 
 A floor sits below the measured score so normal CI-runner variance (a slow runner can turn a
 killed mutant into a timeout, nudging the score) doesn't cause a spurious failure, while a real
-regression — deleting a test, or adding untested behaviour — trips it. Both floors are now well
-below the measured scores and are due to be raised under the policy below.
+regression — deleting a test, or adding untested behaviour — trips it. The `Wolfgang.Etl.Abstractions`
+and `Wolfgang.Etl.ErrorPolicies` floors (80 %) are now well below their measured scores (98.66 %
+and 100 %) and are due to be raised under the policy below; the other floors have no recorded
+score here to compare against.
 
 **Policy: ratchet the floor UP, never down.** As survivors are killed and the
 score climbs, raise `break` to lock in the gain. Lowering it to make a red build
@@ -60,7 +68,7 @@ root finds no configuration and applies no floor.
 
 ```bash
 dotnet tool restore
-cd tests/Wolfgang.Etl.Abstractions.Tests.Unit    # or tests/Wolfgang.Etl.TestKit.Tests.Unit
+cd tests/Wolfgang.Etl.Abstractions.Tests.Unit    # or tests/Wolfgang.Etl.TestKit.Tests.Unit, tests/Wolfgang.Etl.ErrorPolicies.Tests.Unit
 dotnet stryker                           # full project
 dotnet stryker --mutate "**/Report.cs"   # a single file, faster
 ```
