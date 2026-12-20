@@ -1,0 +1,13 @@
+{
+  "stryker-config": {
+    "project": "Wolfgang.Etl.Abstractions.Streams.csproj",
+    "target-framework": "net10.0",
+    "reporters": ["progress", "json", "html"],
+    "thresholds": {
+      "high": 90,
+      "low": 78,
+      "break": 78
+    },
+    "mutation-level": "Standard"
+  }
+}
