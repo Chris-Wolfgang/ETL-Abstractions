@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Native AOT test run (fleet standard, 2026-10-30).
+
+    Runs the unit tests of Wolfgang.Etl.Polly.Tests.Unit, compiled as a Native AOT executable with xUnit v3.
+    The 2.x project stays as it is for every TFM; this one exists only to prove the library under
+    trimming + AOT, which a JIT test run cannot.
+
+    The test sources are linked, not copied: fix a test in Tests.Unit and it is fixed here.
+    xUnit v3's in-process console runner makes this project its own executable (no
+    Microsoft.NET.Test.Sdk), and with PublishAot that executable is a native binary.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <!-- Follows Tests.Unit: the repo is multi-targeted, so the linked sources carry explicit usings. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- Not a dotnet-test project: build-pr.ps1 runs `dotnet test` only on IsTestProject /
+         Microsoft.NET.Test.Sdk projects. This one is published and executed by aot.yaml. -->
+    <IsTestProject>false</IsTestProject>
+    <PublishAot>true</PublishAot>
+    <PublishTrimmed>true</PublishTrimmed>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- ICU stays on: linked globalization tests use real cultures, which invariant mode rejects. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The AOT (source-generated) edition of xUnit.net v3: discovery and theory data are resolved
+         at build time, so no reflection is needed at run time. Requires net9.0+ and C#. -->
+    <PackageReference Include="xunit.v3.aot" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Wolfgang.Etl.Polly\Wolfgang.Etl.Polly.csproj" />
+  </ItemGroup>
+
+  <!-- The unit tests themselves, linked from the 2.x project. -->
+  <ItemGroup>
+    <Compile Include="..\Wolfgang.Etl.Polly.Tests.Unit\**\*.cs" Exclude="..\Wolfgang.Etl.Polly.Tests.Unit\obj\**;..\Wolfgang.Etl.Polly.Tests.Unit\bin\**" Link="Unit\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
