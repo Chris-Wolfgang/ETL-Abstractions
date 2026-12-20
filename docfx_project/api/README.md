@@ -16,7 +16,12 @@ When you run `docfx docfx_project/docfx.json` from the repository root, DocFX wi
 - Hand-authored files like `index.md` and this `README.md` are intentionally maintained by hand and will be preserved across DocFX runs
 - The actual API reference metadata files (`*.yml` files) will be generated automatically
 
-## Namespace
+## Namespaces
 
-The generated API documentation covers the `Wolfgang.Etl.Abstractions` namespace and its sub-namespaces.
+`docfx.json` globs every `src/**/*.csproj`, so the generated API documentation covers all four packages' public namespaces:
+
+- `Wolfgang.Etl.Abstractions`
+- `Wolfgang.Etl.ErrorPolicies`
+- `Wolfgang.Etl.TestKit`
+- `Wolfgang.Etl.TestKit.Xunit`
 

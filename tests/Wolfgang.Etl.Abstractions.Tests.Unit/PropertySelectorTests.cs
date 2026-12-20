@@ -8,7 +8,7 @@ namespace Wolfgang.Etl.Abstractions.Tests.Unit;
 public class PropertySelectorTests
 {
     [ExcludeFromCodeCoverage]
-    private class Address
+    private sealed class Address
     {
         public string City { get; set; } = string.Empty;
     }
@@ -71,7 +71,7 @@ public class PropertySelectorTests
         (
             Expression.ConvertChecked
             (
-                Expression.Property(parameter, nameof(Person.Age)),
+                Expression.Property(parameter, typeof(Person).GetProperty(nameof(Person.Age))!),
                 typeof(long)
             ),
             parameter

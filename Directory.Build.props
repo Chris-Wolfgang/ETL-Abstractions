@@ -46,7 +46,7 @@
        analyzers, and .editorconfig raises those categories to warning so a reflection or
        dynamic-code use in shipped code fails the Release build (TreatWarningsAsErrors) rather
        than surfacing first as a consumer's publish-time IL2xxx/IL3xxx warning. tests/ and
-       benchmarks/ are exempt (the AOT smoke test publishes the real thing on Linux CI). -->
+       benchmarks/ are exempt (the Tests.Aot projects publish and run the real thing on Linux CI). -->
   <PropertyGroup Condition="$(_RelativeProjectDir.StartsWith('src/')) and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>

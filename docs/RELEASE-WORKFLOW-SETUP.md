@@ -4,13 +4,14 @@ This guide explains how this repository's `release.yaml` workflow is configured 
 
 ## Overview
 
-The release workflow triggers when you **publish a GitHub Release** and implements a comprehensive validation and automatic deployment process that:
+The release workflow triggers when you **push a `v*` tag** and implements a comprehensive validation and automatic deployment process that:
 - ✅ Tests all target frameworks per test project on Windows
-- ✅ Enforces the line-coverage thresholds set at the top of `release.yaml`: `CODECOV_MINIMUM` (95%) for the production assemblies and `CODECOV_TEST_MINIMUM` (99%) for the test assemblies
+- ✅ Enforces the line-coverage thresholds set at the top of `release.yaml`: `CODECOV_MINIMUM` (95%) for the production assemblies and `CODECOV_TEST_MINIMUM` (100%) for the test assemblies
 - ✅ Verifies the documentation builds and that the symbol packages carry SourceLink
 - ✅ Validates NuGet package integrity with smoke tests
 - ✅ Automatically publishes to NuGet.org after validation passes
 - ✅ Eliminates duplicate build work for faster releases
+- ✅ Attaches every asset to a **draft** release and only then publishes it, so the release is complete before it becomes immutable
 
 ## Required Configuration
 
@@ -35,6 +36,15 @@ There is **no `NUGET_API_KEY` repository secret** to create or rotate.
 
 **What this does:** Lets only `release.yaml` in this repository obtain a push key, and only for the few
 minutes the job runs. Nothing long-lived is stored in the repository.
+
+### Immutable releases
+
+**Location:** Settings → General → Releases → **Enable release immutability**
+
+With this on, a published release (its assets and its tag) cannot be changed. `release.yaml` is
+built for it: it attaches every asset while the release is still a draft and publishes last. The
+final step reports whether the published release is immutable, and warns when the setting is off.
+Check it with `gh api repos/Chris-Wolfgang/ETL-Abstractions/immutable-releases`.
 
 ### Verify Branch Protection Rules
 
@@ -64,16 +74,22 @@ Ensure the following settings are enabled:
 
 ## Testing the Release Workflow
 
-After completing the setup, test the workflow by creating a GitHub Release:
+After completing the setup, test the workflow with a prerelease tag such as `v0.0.1-test`. It must
+match the lockstep `<Version>` in `Directory.Build.props`, or `validate-release` fails at the version
+check. A tag containing `-` is published as a prerelease and never marked latest.
 
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create a tag (e.g., `v0.0.1-test`)
-4. Add a title and description (optional for a test)
-5. Check **"Set as a pre-release"** for test releases
-6. Click **"Publish release"**
+Then push the tag. `release.yaml` triggers on `push: tags: ['v*']`. Do it either way:
 
-The workflow triggers automatically when the release is published.
+- **CLI:** `git tag v0.0.1-test origin/main`, then `git push origin v0.0.1-test`. The workflow
+  creates a draft release with generated notes.
+- **UI notes first:** on the **Releases** page choose **Draft a new release**. Enter the tag
+  targeting `main`, write the title and notes, and click **Save draft**. Do *not* click
+  **Publish release**. Then push the tag as above. The workflow reuses your draft and appends the
+  generated notes.
+
+Do **not** click **Publish release** in the UI. A release published from the UI fails the first
+step of `validate-release` by design, before anything is built or pushed to NuGet, because an
+immutable release cannot take assets after it is published.
 
 ### Expected Workflow Behavior
 
@@ -81,7 +97,7 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 
 1. **`validate-release`**
    - Runs all framework tests with coverage
-   - Enforces the production (95%) and test-assembly (99%) coverage thresholds
+   - Enforces the production (95%) and test-assembly (100%) coverage thresholds
    - Uploads the coverage report
 
 2. **`pack-and-validate`** (needs 1)
@@ -104,14 +120,17 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
    are published, so the site never advertises a version that did not reach NuGet. A repository
    that ships no package skips step 5 and still deploys its docs.
 
-8. **`update-release-artifacts`** — "Attach Artifacts to Release" (needs 1, 2 and 5): attaches the
-   packages, symbol packages, SBOMs and the reproducible-build manifest to the GitHub Release
+8. **`update-release-artifacts`** — "Attach Artifacts and Publish Release" (needs 1, 2 and 5):
+   attaches the packages, symbol packages, SBOMs, the reproducible-build manifest and the coverage
+   zip to a draft release (reusing a draft saved in the UI, or creating one), publishes it, and
+   reports whether the published release is immutable
 
 ### Monitoring the Workflow
 
 - **Actions Tab:** Shows workflow progress in real-time
 - **Artifacts:** Each job uploads artifacts (coverage reports, packages)
-- **Releases:** Check the Releases page after successful completion
+- **Releases:** the release stays a draft while `update-release-artifacts` attaches the assets,
+  and is published at the end of a successful run
 
 ## Troubleshooting
 
@@ -123,7 +142,25 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 1. On nuget.org, check the trusted publishing policy: owner `Chris-Wolfgang`, this repository's name,
    workflow file `release.yaml`, no environment.
 2. Check the job still has `permissions: id-token: write`.
-3. Re-run the job from the Actions tab (do not re-publish the release)
+3. Re-run the job from the Actions tab (do not re-push the tag or publish the release from the UI)
+
+### `Publish to NuGet` fails: "already on nuget.org with different contents"
+
+**Problem:** A release run pushed its packages and then failed in a later job, and the whole
+workflow was re-run (or the tag re-pushed). Every `dotnet pack` writes new zip entry
+times, so the re-run's packages differ from the ones nuget.org already serves. A version can be
+pushed only once, so the step stops rather than attest and attach bytes that nuget.org does not
+serve. nuget.org's own `.signature.p7s` is left out of the comparison.
+
+**Solution:**
+1. Open the run that pushed the packages and use **Re-run failed jobs**. That reuses its
+   `nuget-packages` artifact, so the step finds the same contents on nuget.org, skips the push
+   and carries on to attest and attach the release assets.
+2. If that run's artifacts have expired, the published version cannot be attested again from
+   this workflow: release a new patch version instead.
+
+A `409 Conflict` from `dotnet nuget push` means the version was pushed moments ago and the
+nuget.org flat container does not show it yet. Wait a few minutes, then re-run the failed jobs.
 
 ### Tests Fail on Specific Framework
 
@@ -133,7 +170,7 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 1. Check the test logs for framework-specific issues
 2. Fix compatibility issues in your code
 3. Test locally: `dotnet test --framework net462`
-4. Push fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Push the fix, delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Coverage Below a Threshold
 
@@ -144,7 +181,7 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
    test assemblies are held to the higher test threshold
 2. Add tests for uncovered code paths (or, for a test assembly, remove or exercise the unexecuted test code)
 3. Ensure tests run on all frameworks
-4. Push fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Push the fix, delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Smoke Test Fails to Install Package
 
@@ -154,14 +191,24 @@ The workflow has eight jobs. Nothing is published unless the first four pass.
 1. Check package dependencies in `.csproj`
 2. Verify framework compatibility in `<TargetFrameworks>`
 3. Test locally: `dotnet pack` then try installing in a test project
-4. Fix packaging issues and re-publish the release (or re-run the workflow from the Actions tab)
+4. Fix the packaging issue, delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
+
+### Assets Not Attached to the Release
+
+**Problem:** `update-release-artifacts` fails with "already published", or the run fails at
+"Refuse releases published directly in the UI" or "Refuse a tag whose release is already published".
+
+**Solution:** The workflow only attaches assets to a *draft*. The release was published before the
+workflow attached its assets, most likely from the UI, and an immutable release cannot take assets
+after that. Delete the release and the tag, then push the tag again (optionally after saving a
+draft in the UI).
 
 ## Production Release Checklist
 
-Before creating a production GitHub Release (e.g., `v1.0.0`):
+Before pushing a production release tag (e.g., `v1.0.0`):
 
 - [ ] All tests pass on all platforms (pr.yaml workflow)
-- [ ] Code coverage meets both thresholds (production 95%; test assemblies 100% on pull requests)
+- [ ] Code coverage meets both thresholds (production 95%; test assemblies 100%, the same on pull requests and releases)
 - [ ] Security scan shows no critical issues
 - [ ] The lockstep `<Version>` in `Directory.Build.props` is bumped (the projects carry no version of their own)
 - [ ] The changelog fragments are assembled: `pwsh ./scripts/changelog.ps1 assemble` writes the new
@@ -172,13 +219,15 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 - [ ] Local tests pass: `dotnet test --configuration Release`
 
 **Create a production release:**
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create the version tag (e.g., `v1.0.0`) targeting `main`
-4. Add a title and release notes
-5. Click **"Publish release"**
+1. Optionally, curate the notes first: on the **Releases** page choose **Draft a new release**,
+   enter the tag (e.g., `v1.0.0`) targeting `main`, add the title and notes (the new CHANGELOG
+   section is a good body), and click **Save draft**. Do *not* click **Publish release**.
+2. Push the tag: `git tag v1.0.0 origin/main`, then `git push origin v1.0.0`
+3. The workflow attaches the assets to the draft (or creates one with generated notes) and
+   publishes it
 
 **After workflow completes:**
+- [ ] Verify the release is published and immutable: `gh release view v1.0.0 --json isImmutable,assets`
 - [ ] Verify packages appear on NuGet.org
 - [ ] Test installing package from NuGet.org in a clean project
 - [ ] Announce release (if applicable)
@@ -187,7 +236,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Trigger: Published GitHub Release                          │
+│  Trigger: git push origin vX.Y.Z                            │
 └─────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -218,6 +267,8 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
           ▼                                   ▼
 ┌───────────────────────────────┐   ┌─────────────────────────┐
 │ sourcelink-symbol-server-smoke│   │ update-release-artifacts│
+│                               │   │ (assets on the draft,   │
+│                               │   │  then publish)          │
 └───────────────────────────────┘   └─────────────────────────┘
                             │
                             ▼
@@ -231,12 +282,12 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 | Issue | Before | After |
 |-------|--------|-------|
-| **Framework Coverage** | Default framework only | All frameworks (net5.0-10.0, net462-481) |
+| **Framework Coverage** | Default framework only | All frameworks (net5.0-11.0, net462-481) |
 | **Code Coverage** | Not enforced | Production and test-assembly thresholds enforced |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
 | **Publishing credential** | Long-lived API key | OIDC trusted publishing, no stored key |
-| **GitHub Releases** | Not used as trigger | Workflow triggered by published release |
+| **GitHub Releases** | Not used as trigger | Workflow triggered by a `v*` tag push; it creates or reuses a draft release, attaches the assets, then publishes it |
 | **Build Efficiency** | Duplicate builds in each job | Build once per job with dependencies |
 | **Test Logging** | No logger parameter | Console logging with verbosity |
 | **Permissions** | Read-only | Write access for releases |

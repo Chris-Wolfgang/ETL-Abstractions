@@ -5,7 +5,7 @@ extractors, loaders, and transformers, plus companion packages for error handlin
 repository builds and releases four NuGet packages in lockstep.
 
 [![PR build](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/pr.yaml?event=pull_request&label=PR%20build&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/pr.yaml)
-[![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/release.yaml?event=release&label=release&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/release.yaml)
+[![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/release.yaml?label=release&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/release.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-Multi--Targeted-purple.svg)](https://dotnet.microsoft.com/)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Chris-Wolfgang/ETL-Abstractions/badge)](https://scorecard.dev/viewer/?uri=github.com/Chris-Wolfgang/ETL-Abstractions)
@@ -90,7 +90,7 @@ Every pull request runs the tests on five legs:
 
 ```
 src/    — the four shipping packages (each with its own README)
-tests/  — unit, contract, concurrency, fuzz, doc-example, SourceLink and AOT-smoke test projects
+tests/  — unit, contract, concurrency, fuzz, doc-example, SourceLink and native-AOT (`Tests.Aot`) test projects
 docs/   — additional documentation and ADRs
 ```
 
@@ -104,7 +104,7 @@ tested, and released together. Their prior release history remains in the archiv
 ## Building from Source
 
 ### Prerequisites
-- [.NET SDK](https://dotnet.microsoft.com/download) - the current release (10.0); see *Supported Frameworks* for the targets that are built
+- [.NET SDK](https://dotnet.microsoft.com/download) - 11.0 (pinned by `global.json`), needed to build this repository only; see *Supported Frameworks* for the targets that are built and that your own project can use
 - [PowerShell 7](https://github.com/PowerShell/PowerShell) (`pwsh`) for the scripts under `scripts/`
 
 ### Build Steps

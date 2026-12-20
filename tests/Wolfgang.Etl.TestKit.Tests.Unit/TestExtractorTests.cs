@@ -30,12 +30,12 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_enumerable_and_timer_when_items_is_null_throws_ArgumentNullException()
     {
-        var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         Assert.Throws<ArgumentNullException>
         (
             () => new TestExtractorWithTimer((IEnumerable<int>)null!, timer)
         );
-        timer.Dispose();
     }
 
 
@@ -69,12 +69,12 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_enumerator_and_timer_when_enumerator_is_null_throws_ArgumentNullException()
     {
-        var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         Assert.Throws<ArgumentNullException>
         (
             () => new TestExtractorWithTimer((IEnumerator<int>)null!, timer)
         );
-        timer.Dispose();
     }
 
 
@@ -662,7 +662,8 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_func_factory_and_timer_when_factory_is_null_throws_ArgumentNullException()
     {
-        using var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         var ex = Assert.Throws<ArgumentNullException>
         (
             () => new TestExtractorWithTimer((Func<int>)null!, timer)
@@ -689,7 +690,8 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_func_factory_count_and_timer_when_factory_is_null_throws_ArgumentNullException()
     {
-        using var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         var ex = Assert.Throws<ArgumentNullException>
         (
             () => new TestExtractorWithTimer((Func<int>)null!, 3, timer)
@@ -703,7 +705,8 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_func_factory_count_and_timer_when_count_is_negative_throws_ArgumentOutOfRangeException()
     {
-        using var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         var ex = Assert.Throws<ArgumentOutOfRangeException>
         (
             () => new TestExtractorWithTimer(() => 1, -1, timer)
@@ -730,7 +733,8 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_indexed_factory_and_timer_when_factory_is_null_throws_ArgumentNullException()
     {
-        using var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         var ex = Assert.Throws<ArgumentNullException>
         (
             () => new TestExtractorWithTimer((Func<int, int>)null!, timer)
@@ -757,7 +761,8 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_indexed_factory_count_and_timer_when_factory_is_null_throws_ArgumentNullException()
     {
-        using var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         var ex = Assert.Throws<ArgumentNullException>
         (
             () => new TestExtractorWithTimer((Func<int, int>)null!, 3, timer)
@@ -771,7 +776,8 @@ public class TestExtractorTests
     [Fact]
     public void Constructor_with_indexed_factory_count_and_timer_when_count_is_negative_throws_ArgumentOutOfRangeException()
     {
-        using var timer = new ManualProgressTimer();
+        using var ownedTimer = new ManualProgressTimer();
+        var timer = ownedTimer;
         var ex = Assert.Throws<ArgumentOutOfRangeException>
         (
             () => new TestExtractorWithTimer(i => i, -1, timer)

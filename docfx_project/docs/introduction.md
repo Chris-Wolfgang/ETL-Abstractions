@@ -27,7 +27,7 @@ single strongly-typed, streaming pipeline.
 - **Optional stage disposal** — `.DisposeStagesOnCompletion()` tears stages down
   in reverse order after the run, for call sites that own short-lived stages.
 - **Broad target coverage** — .NET Framework 4.6.2+, .NET Standard 2.0+, and
-  .NET 5.0 through .NET 10.0.
+  .NET 5.0 through .NET 11.0.
 
 See the [Getting Started](getting-started.md) guide for a full walkthrough.
 
