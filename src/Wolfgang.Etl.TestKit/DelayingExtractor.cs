@@ -23,7 +23,7 @@ namespace Wolfgang.Etl.TestKit;
 /// </para>
 /// <para>
 /// Supply a single <see cref="TimeSpan"/> for a uniform delay, or a <c>Func&lt;int, TimeSpan&gt;</c>
-/// to vary the delay by zero-based item index. <see cref="LoaderBase{TDestination,TProgress}"/>-style
+/// to vary the delay by zero-based item index. <see cref="ExtractorBase{TSource,TProgress}"/>
 /// <see cref="ExtractorBase{TSource,TProgress}.SkipItemCount"/> /
 /// <see cref="ExtractorBase{TSource,TProgress}.MaximumItemCount"/> bounds are honoured.
 /// </para>

@@ -1,7 +1,7 @@
 name: Deploy DocFX Pages
 
 on:
-  # Called by release.yaml after a GitHub Release is published.
+  # Called by release.yaml when a v* release tag is pushed.
   # Callers may pass an explicit 'version' string (e.g. v1.2.3); when omitted,
   # the destination directory is derived from github.ref_name automatically.
   workflow_call:
@@ -242,8 +242,9 @@ jobs:
           # Coverage BADGE (#283): a shields.io endpoint document next to the
           # report. The README badge reads it from
           # <docs site>/versions/latest/coverage/badge.json, so it updates on
-          # every release with no gist, PAT or third-party service. Colour
-          # steps follow the CI gate: >= 90 is the src/ threshold.
+          # every release with no gist, PAT or third-party service. The colour
+          # steps are fixed (brightgreen from 90%) and are not the CI gate, which
+          # is CODECOV_MINIMUM (95% per production assembly) in pr.yaml and release.yaml.
           $summary = Get-Content (Join-Path $outDir 'Summary.txt') -Raw
           $m = [regex]::Match($summary, 'Line coverage:\s*([0-9]+(?:\.[0-9]+)?)%')
           if ($m.Success) {
