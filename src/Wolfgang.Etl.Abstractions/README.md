@@ -5,7 +5,7 @@ Interface and base classes for building ETLs
 [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Etl.Abstractions.svg?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/)
 [![Downloads](https://img.shields.io/nuget/dt/Wolfgang.Etl.Abstractions.svg?logo=nuget&label=downloads)](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/)
 [![PR build](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/pr.yaml?event=pull_request&label=PR%20build&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/pr.yaml)
-[![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/release.yaml?event=release&label=release&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/release.yaml)
+[![release](https://img.shields.io/github/actions/workflow/status/Chris-Wolfgang/ETL-Abstractions/release.yaml?label=release&logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions/actions/workflows/release.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Chris-Wolfgang/ETL-Abstractions/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-Multi--Targeted-purple.svg)](https://dotnet.microsoft.com/)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/Chris-Wolfgang/ETL-Abstractions)
@@ -200,7 +200,7 @@ Use `TransformerOptions` and `LoaderOptions` for the corresponding stages. The `
 | Middleware / Interceptors | Use `WithMiddleware(...)` to apply per-item logging, validation, metrics, throttling, or deduplication through `IItemMiddleware<T>` (`Continue` / `Drop`) |
 | Retry Seam | Each base stage's `WorkerResilience` delegate wraps worker execution for a retry / resilience strategy (for example Polly); it defaults to direct execution and adds no dependency |
 | Cancellation | Full `CancellationToken` support across all operations |
-| Multi-TFM | Targets .NET Framework 4.6.2–4.8.1, .NET Standard 2.0, and .NET 5.0–10.0 |
+| Multi-TFM | Targets .NET Framework 4.6.2–4.8.1, .NET Standard 2.0, and .NET 5.0–11.0 |
 | Skip & Limit | `SkipItemCount` and `MaximumItemCount` configure stage limits through options records; the stage-property setters are obsolete |
 | Property Selection | `PropertySelector.Resolve(...)` validates a direct property expression and returns its `PropertyInfo` for code-first schema builders |
 | Thread Safety | `Interlocked`-based counters for safe concurrent progress tracking |
@@ -213,7 +213,7 @@ This library targets:
 
 - **.NET Framework:** 4.6.2, 4.7.2, 4.8, 4.8.1
 - **.NET Standard:** 2.0
-- **.NET:** 5.0, 6.0, 7.0, 8.0, 9.0, 10.0
+- **.NET:** 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Etl.Abstractions/) for the authoritative per-TFM compatibility matrix.
 
@@ -251,7 +251,7 @@ This library uses **`BannedSymbols.txt`** to prohibit synchronous APIs and enfor
 ## 🛠️ Building from Source
 
 ### Prerequisites
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download) or later (required to build all target frameworks)
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download) to build this repository (`global.json` pins 11.0.100 with `latestFeature` roll-forward). That is a build-tool requirement only: your own project can target any framework the package ships for (.NET Framework 4.6.2+, `netstandard2.0`, or .NET 5 through 11)
 - Optional: [PowerShell Core](https://github.com/PowerShell/PowerShell) for formatting scripts
 
 ### Build Steps
@@ -305,7 +305,7 @@ docfx build     # Build HTML documentation
 # (the release/docs workflow publishes it to the gh-pages branch)
 ```
 
-The documentation is deployed to GitHub Pages when a GitHub Release is published (through `release.yaml`) or when a maintainer runs `docfx.yaml` manually. A push to `main` alone does not deploy the documentation.
+The documentation is deployed to GitHub Pages when a `v*` release tag is pushed (through `release.yaml`) or when a maintainer runs `docfx.yaml` manually. A push to `main` alone does not deploy the documentation.
 
 **Local Preview:**
 ```bash

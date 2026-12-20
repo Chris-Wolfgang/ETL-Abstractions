@@ -73,6 +73,19 @@ public class FaultyLoaderErrorHookTests
     }
 
     [Fact]
+    public async Task ItemNumber_counts_the_items_skipped_by_SkipItemCount()
+    {
+        var sut = new FaultyLoader<int>(collectItems: false, new LoaderOptions { SkipItemCount = 2 })
+            .ThrowAt(0, new FormatException("bad row"))
+            .SkipErrors();
+
+        await sut.LoadAsync(SourceAsync());
+
+        var captured = Assert.Single(sut.CapturedErrors);
+        Assert.Equal(3, captured.ItemNumber);
+    }
+
+    [Fact]
     public async Task LoadAsync_when_HandleErrorsWith_returns_Abort_propagates_the_fault()
     {
         var boom = new IOException("fatal");

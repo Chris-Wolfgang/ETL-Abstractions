@@ -1,6 +1,6 @@
 # API Reference
 
-Welcome to the Wolfgang.Etl.Abstractions API documentation.
+Welcome to the API documentation for the Wolfgang.Etl.Abstractions, Wolfgang.Etl.ErrorPolicies, Wolfgang.Etl.TestKit and Wolfgang.Etl.TestKit.Xunit packages.
 
 This section contains the complete API reference, automatically generated from XML documentation comments in the source code.
 

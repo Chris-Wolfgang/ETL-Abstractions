@@ -135,14 +135,24 @@ public sealed class BulkIncrementTests
         using var loader = new CountingLoader();
         using var transformer = new CountingTransformer();
 
-        Assert.Equal("count", Assert.Throws<ArgumentOutOfRangeException>(() => extractor.AddItems(-1)).ParamName);
-        Assert.Equal("count", Assert.Throws<ArgumentOutOfRangeException>(() => extractor.AddSkipped(-1)).ParamName);
-        Assert.Equal("count", Assert.Throws<ArgumentOutOfRangeException>(() => loader.AddItems(-1)).ParamName);
-        Assert.Equal("count", Assert.Throws<ArgumentOutOfRangeException>(() => loader.AddSkipped(-1)).ParamName);
-        Assert.Equal("count", Assert.Throws<ArgumentOutOfRangeException>(() => transformer.AddItems(-1)).ParamName);
-        Assert.Equal("count", Assert.Throws<ArgumentOutOfRangeException>(() => transformer.AddSkipped(-1)).ParamName);
+        Assert.Equal("count", ParamNameOfOutOfRange(extractor, static s => s.AddItems(-1)));
+        Assert.Equal("count", ParamNameOfOutOfRange(extractor, static s => s.AddSkipped(-1)));
+        Assert.Equal("count", ParamNameOfOutOfRange(loader, static s => s.AddItems(-1)));
+        Assert.Equal("count", ParamNameOfOutOfRange(loader, static s => s.AddSkipped(-1)));
+        Assert.Equal("count", ParamNameOfOutOfRange(transformer, static s => s.AddItems(-1)));
+        Assert.Equal("count", ParamNameOfOutOfRange(transformer, static s => s.AddSkipped(-1)));
         Assert.Equal(0, extractor.CurrentItemCount + extractor.CurrentSkippedItemCount);
     }
+
+
+
+    /// <summary>
+    /// Runs <paramref name="call"/> on <paramref name="stage"/> and returns the
+    /// <see cref="ArgumentException.ParamName"/> of the <see cref="ArgumentOutOfRangeException"/> it throws.
+    /// The stage is passed in rather than captured, so no lambda closes over a <c>using</c> variable.
+    /// </summary>
+    private static string? ParamNameOfOutOfRange<TStage>(TStage stage, Action<TStage> call) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => call(stage)).ParamName;
 
 
 

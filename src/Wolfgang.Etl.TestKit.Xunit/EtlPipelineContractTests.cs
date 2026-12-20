@@ -17,7 +17,7 @@ namespace Wolfgang.Etl.TestKit.Xunit;
 /// <typeparam name="TProgress">The sink loader's progress report type.</typeparam>
 /// <remarks>
 /// <para>
-/// Inherit from this class to verify that your source composes with a loader sink into an
+/// Inherit from this class to verify that your loader sink composes with an in-memory source into an
 /// <see cref="EtlPipeline"/> that runs end-to-end and delivers every item, and that its
 /// <see cref="EtlPipelineProgress"/> counts the records pulled from the source
 /// (<see cref="EtlPipelineProgress.ExtractedItemCount"/>) and loaded by the sink
