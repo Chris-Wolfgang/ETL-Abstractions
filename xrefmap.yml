@@ -6910,6 +6910,57 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_stops_reading_on_cancellation_Async
   nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_stops_reading_on_cancellation_Async
   nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_stops_reading_on_cancellation_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  name: ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async*
+  name: ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  name: ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async*
+  name: ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  name: ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async*
+  name: ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  nameWithType: ExtractorBaseContractTests<TSut, TItem, TProgress>.ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  nameWithType.vb: ExtractorBaseContractTests(Of TSut, TItem, TProgress).ExtractAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
 - uid: Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests`3.ExtractAsync_with_a_pre_cancelled_token_reads_nothing_Async
   name: ExtractAsync_with_a_pre_cancelled_token_reads_nothing_Async()
   href: api/Wolfgang.Etl.TestKit.Xunit.ExtractorBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_ExtractorBaseContractTests_3_ExtractAsync_with_a_pre_cancelled_token_reads_nothing_Async
@@ -8683,6 +8734,57 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_stops_reading_source_at_MaximumItemCount_Async
   nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_stops_reading_source_at_MaximumItemCount_Async
   nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_stops_reading_source_at_MaximumItemCount_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  name: LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async*
+  name: LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  name: LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async*
+  name: LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  name: LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async*
+  name: LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  nameWithType: LoaderBaseContractTests<TSut, TItem, TProgress>.LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  nameWithType.vb: LoaderBaseContractTests(Of TSut, TItem, TProgress).LoadAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
 - uid: Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests`3.LoadAsync_with_a_pre_cancelled_token_reads_nothing_Async
   name: LoadAsync_with_a_pre_cancelled_token_reads_nothing_Async()
   href: api/Wolfgang.Etl.TestKit.Xunit.LoaderBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_LoaderBaseContractTests_3_LoadAsync_with_a_pre_cancelled_token_reads_nothing_Async
@@ -9787,6 +9889,23 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests(Of TSut, TItem).CreateExpectedItems
   nameWithType: TransformAsyncContractTests<TSut, TItem>.CreateExpectedItems
   nameWithType.vb: TransformAsyncContractTests(Of TSut, TItem).CreateExpectedItems
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests`2.CreateSourceItems
+  name: CreateSourceItems()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests-2.html#Wolfgang_Etl_TestKit_Xunit_TransformAsyncContractTests_2_CreateSourceItems
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests`2.CreateSourceItems
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests<TSut, TItem>.CreateSourceItems()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests(Of TSut, TItem).CreateSourceItems()
+  nameWithType: TransformAsyncContractTests<TSut, TItem>.CreateSourceItems()
+  nameWithType.vb: TransformAsyncContractTests(Of TSut, TItem).CreateSourceItems()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests`2.CreateSourceItems*
+  name: CreateSourceItems
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests-2.html#Wolfgang_Etl_TestKit_Xunit_TransformAsyncContractTests_2_CreateSourceItems_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests`2.CreateSourceItems
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests<TSut, TItem>.CreateSourceItems
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests(Of TSut, TItem).CreateSourceItems
+  nameWithType: TransformAsyncContractTests<TSut, TItem>.CreateSourceItems
+  nameWithType.vb: TransformAsyncContractTests(Of TSut, TItem).CreateSourceItems
 - uid: Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests`2.CreateSut(System.Int32)
   name: CreateSut(int)
   href: api/Wolfgang.Etl.TestKit.Xunit.TransformAsyncContractTests-2.html#Wolfgang_Etl_TestKit_Xunit_TransformAsyncContractTests_2_CreateSut_System_Int32_
@@ -9865,6 +9984,23 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests(Of TSut, TItem).CreateExpectedItems
   nameWithType: TransformWithCancellationAsyncContractTests<TSut, TItem>.CreateExpectedItems
   nameWithType.vb: TransformWithCancellationAsyncContractTests(Of TSut, TItem).CreateExpectedItems
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests`2.CreateSourceItems
+  name: CreateSourceItems()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests-2.html#Wolfgang_Etl_TestKit_Xunit_TransformWithCancellationAsyncContractTests_2_CreateSourceItems
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests`2.CreateSourceItems
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests<TSut, TItem>.CreateSourceItems()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests(Of TSut, TItem).CreateSourceItems()
+  nameWithType: TransformWithCancellationAsyncContractTests<TSut, TItem>.CreateSourceItems()
+  nameWithType.vb: TransformWithCancellationAsyncContractTests(Of TSut, TItem).CreateSourceItems()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests`2.CreateSourceItems*
+  name: CreateSourceItems
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests-2.html#Wolfgang_Etl_TestKit_Xunit_TransformWithCancellationAsyncContractTests_2_CreateSourceItems_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests`2.CreateSourceItems
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests<TSut, TItem>.CreateSourceItems
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests(Of TSut, TItem).CreateSourceItems
+  nameWithType: TransformWithCancellationAsyncContractTests<TSut, TItem>.CreateSourceItems
+  nameWithType.vb: TransformWithCancellationAsyncContractTests(Of TSut, TItem).CreateSourceItems
 - uid: Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests`2.CreateSut(System.Int32)
   name: CreateSut(int)
   href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithCancellationAsyncContractTests-2.html#Wolfgang_Etl_TestKit_Xunit_TransformWithCancellationAsyncContractTests_2_CreateSut_System_Int32_
@@ -9960,6 +10096,23 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests(Of TSut, TItem, TProgress).CreateExpectedItems
   nameWithType: TransformWithProgressAndCancellationAsyncContractTests<TSut, TItem, TProgress>.CreateExpectedItems
   nameWithType.vb: TransformWithProgressAndCancellationAsyncContractTests(Of TSut, TItem, TProgress).CreateExpectedItems
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests`3.CreateSourceItems
+  name: CreateSourceItems()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformWithProgressAndCancellationAsyncContractTests_3_CreateSourceItems
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests`3.CreateSourceItems
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems()
+  nameWithType: TransformWithProgressAndCancellationAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems()
+  nameWithType.vb: TransformWithProgressAndCancellationAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests`3.CreateSourceItems*
+  name: CreateSourceItems
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformWithProgressAndCancellationAsyncContractTests_3_CreateSourceItems_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests`3.CreateSourceItems
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems
+  nameWithType: TransformWithProgressAndCancellationAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems
+  nameWithType.vb: TransformWithProgressAndCancellationAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems
 - uid: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests`3.CreateSut(System.Int32)
   name: CreateSut(int)
   href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAndCancellationAsyncContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformWithProgressAndCancellationAsyncContractTests_3_CreateSut_System_Int32_
@@ -10242,6 +10395,23 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests(Of TSut, TItem, TProgress).CreateExpectedItems
   nameWithType: TransformWithProgressAsyncContractTests<TSut, TItem, TProgress>.CreateExpectedItems
   nameWithType.vb: TransformWithProgressAsyncContractTests(Of TSut, TItem, TProgress).CreateExpectedItems
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests`3.CreateSourceItems
+  name: CreateSourceItems()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformWithProgressAsyncContractTests_3_CreateSourceItems
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests`3.CreateSourceItems
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems()
+  nameWithType: TransformWithProgressAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems()
+  nameWithType.vb: TransformWithProgressAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests`3.CreateSourceItems*
+  name: CreateSourceItems
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformWithProgressAsyncContractTests_3_CreateSourceItems_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests`3.CreateSourceItems
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems
+  nameWithType: TransformWithProgressAsyncContractTests<TSut, TItem, TProgress>.CreateSourceItems
+  nameWithType.vb: TransformWithProgressAsyncContractTests(Of TSut, TItem, TProgress).CreateSourceItems
 - uid: Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests`3.CreateSut(System.Int32)
   name: CreateSut(int)
   href: api/Wolfgang.Etl.TestKit.Xunit.TransformWithProgressAsyncContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformWithProgressAsyncContractTests_3_CreateSut_System_Int32_
@@ -10354,6 +10524,23 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).CreateExpectedItems
   nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.CreateExpectedItems
   nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).CreateExpectedItems
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.CreateSourceItems
+  name: CreateSourceItems()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_CreateSourceItems
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.CreateSourceItems
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.CreateSourceItems()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).CreateSourceItems()
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.CreateSourceItems()
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).CreateSourceItems()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.CreateSourceItems*
+  name: CreateSourceItems
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_CreateSourceItems_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.CreateSourceItems
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.CreateSourceItems
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).CreateSourceItems
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.CreateSourceItems
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).CreateSourceItems
 - uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.CreateSut(System.Int32)
   name: CreateSut(int)
   href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_CreateSut_System_Int32_
@@ -10789,6 +10976,57 @@ references:
   fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_stops_reading_source_at_MaximumItemCount_Async
   nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_stops_reading_source_at_MaximumItemCount_Async
   nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_stops_reading_source_at_MaximumItemCount_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  name: TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async*
+  name: TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_and_MaximumItemCount_skips_then_takes_the_maximum_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  name: TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async*
+  name: TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_equal_to_the_item_count_skips_every_item_Async
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  name: TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  commentId: M:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async()
+- uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async*
+  name: TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async_
+  commentId: Overload:Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  isSpec: "True"
+  fullName: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  fullName.vb: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  nameWithType: TransformerBaseContractTests<TSut, TItem, TProgress>.TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
+  nameWithType.vb: TransformerBaseContractTests(Of TSut, TItem, TProgress).TransformAsync_with_SkipItemCount_greater_than_the_item_count_skips_every_item_Async
 - uid: Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests`3.TransformAsync_with_a_pre_cancelled_token_reads_nothing_Async
   name: TransformAsync_with_a_pre_cancelled_token_reads_nothing_Async()
   href: api/Wolfgang.Etl.TestKit.Xunit.TransformerBaseContractTests-3.html#Wolfgang_Etl_TestKit_Xunit_TransformerBaseContractTests_3_TransformAsync_with_a_pre_cancelled_token_reads_nothing_Async

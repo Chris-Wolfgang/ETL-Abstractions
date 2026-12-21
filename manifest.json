@@ -1096,7 +1096,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Wolfgang.Etl.TestKit.Xunit.IdempotentExtractorContractTests<TSut, TItem, TProgress>",
-      "Summary": "<p sourcefile=\"api/Wolfgang.Etl.TestKit.Xunit.IdempotentExtractorContractTests-3.yml\" sourcestartlinenumber=\"1\">Abstract base class providing opt-in xUnit idempotency contract tests for any type that\nimplements <xref href=\"Wolfgang.Etl.Abstractions.IExtractWithProgressAsync%602\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+      "Summary": "<p sourcefile=\"api/Wolfgang.Etl.TestKit.Xunit.IdempotentExtractorContractTests-3.yml\" sourcestartlinenumber=\"1\">Abstract base class providing opt-in xUnit idempotency contract tests for any extractor that\nderives from <xref href=\"Wolfgang.Etl.Abstractions.ExtractorBase%602\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
