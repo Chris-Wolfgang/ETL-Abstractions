@@ -16,6 +16,55 @@ before it; add a line there when a release is cut.
 Unreleased changes are not listed here. Each one is a fragment file in
 [`changelog/unreleased/`](changelog/unreleased/), assembled into a version section at release time.
 
+## [0.30.0] - 2026-12-20
+
+### Added
+
+- The extractor, loader and transformer base contract suites in TestKit.Xunit add three tests each for `SkipItemCount` combined with `MaximumItemCount` and for a skip budget equal to or larger than the item count. (#1509)
+- The TestKit.Xunit transformer contract suites gain a virtual `CreateSourceItems()` (default: `CreateExpectedItems()`), so a transformer that changes its items can run them: the source is fed in and the output is compared with the expected items. (#1510)
+
+### Fixed
+
+- `AllocationBudgetContractTests` now measures on the package's net5.0 build too (it passed without measuring there), and its docs list exactly which builds do not measure. (#1515)
+- `AllocationBudgetContractTests` now reports its budget test as skipped on the package's `net462`, `net481` and `netstandard2.0` builds, where the allocation counter does not exist, instead of passing without measuring. (#1586)
+- The loader and transformer contract suites now create the system under test for as many items as they feed it (the fixture count, or 0 for the empty-source tests) instead of always 5. (#1519)
+- `ItemErrorPolicy.SkipAndDeadLetter` and `SkipDeadLetterAndLog` now reject a read-only dead-letter collection (such as an array) with `ArgumentException` when the policy is built, instead of failing on the first bad item. (#1506)
+- `ItemErrorContext.ItemNumber` is documented as the position in the stage's input counting the items skipped by `SkipItemCount`, and the TestKit `Faulty*` doubles now report it that way (they used to restart the count after the skipped items). (#1520)
+- The TestKit doubles that take an injected progress timer can now be run more than once: each run reports to its own progress sink, and the base stage no longer disposes the caller-owned timer at the end of a run. (#1512)
+- `EtlPipeline` runs now send the final `EtlPipelineProgress` report even when a stage throws while the pipeline is being composed, for example an extractor that was already disposed. (#1497)
+- `RetryingExtractor` now observes cancellation while it yields its buffered items, and its docs say that its counters run ahead of delivery because of the buffering. (#1514)
+- The TestKit.Xunit "stops reading on cancellation" and "does not over-read past MaximumItemCount" contract tests now repeat the fixture items to at least 8, so they can fail for a stage with a short fixture. (#1508)
+- An extractor or transformer whose worker throws before returning its sequence now surfaces that exception even when the final progress report also throws, matching the loader. (#1496)
+- TestKit doubles (`TestLoader`, `FaultyLoader`, `SnapshotTestLoader`, `RecordingMiddleware` and the `CapturedErrors` of the `Faulty*` doubles) now return a consistent snapshot when read from another thread while a run is in progress, instead of an occasional torn copy. (#1516)
+- A TestKit double disposed while a run is building the injected progress timer no longer wires the timer's tick handler, so a tick after `Dispose` no longer reaches the progress sink. The wiring and `Dispose` now share a lock, and the run's progress sink is set before the handler is subscribed, so a tick from an injected timer that is already running can no longer hit a null sink. (#1527)
+- The extractor and transformer "invokes callback when timer fires" contract tests now count the progress callbacks a tick causes instead of asserting the captured report is not null, which always passed for a value-type `TProgress`. (#1513)
+
+### Documentation
+
+- The extract, transform and load XML docs no longer say a failed run yields an empty sequence; they say a failure surfaces as an exception. (#1505)
+- The `IPipeline` remarks sample now names real stage variables, and it is compiled by the doc-example tests like every other XML-doc code block. (#1522)
+- The legacy `Pipeline` builder docs now list the `InvalidOperationException` from a second `WithProgress` call and say that a stage's `WithProgress` returns a new stage, not the same one. (#1504)
+- `ManualProgressTimerCore.Tick()` and the TestKit README now say that an exception thrown inside a tick (by the report, the sink or a failed assertion) is swallowed, so tests should assert after `Tick()` returns. (#1511)
+- The `Wolfgang.Etl.Abstractions` package README now lists .NET 11.0 among the supported frameworks. (#1500)
+- The progress interfaces now state what the TestKit.Xunit interface contract suites already test: a run that completes reports progress at least once (even over an empty source), and the extract and transform overloads throw `ArgumentNullException` for a null `progress` when called, not on first enumeration. (#1517)
+- `ItemErrorContext.RawContent` now documents that the delegate stays valid for the lifetime of the context, so a stage that supplies one must capture an immutable copy of the raw text. (#1507)
+- The release guide now describes the tag-push, draft-then-publish release flow and the Immutable releases setting. (#1602)
+- The package README and the contributor docs now say the .NET 11 SDK is needed only to build this repository, not to consume the package, and list every target framework the packages ship for, `net11.0` included. (#1038)
+- Correct TestKit and TestKit.Xunit XML docs that contradicted the code, including the `ErrorHandlingContractTests` example, which did not compile (`ErrorPolicy = _ => policy`). (#1518)
+
+### Internal
+
+- The TestKit allocation regression tests now list every attempt's reading in their failure message, so a CI-only failure shows whether the cost is steady or noise. (#1589)
+- `AllocationBudgetContractTests` now asserts the allocation budget inside the `[Fact]` itself instead of in a helper it calls. (#1582)
+- The Native AOT check now runs the unit test suites of Abstractions, TestKit and ErrorPolicies as native binaries, replacing the hand-written AotSmoke console app; Abstractions and ErrorPolicies expose their internals to the new `Tests.Aot` assemblies for that. (#1037)
+- `PackageValidationBaselineVersion` advances to 0.29.0 now that the release is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#1032)
+- The Coyote tick-vs-Dispose scenario hands its tick task only the timer's raise action, so InspectCode no longer reports the timer as used after it is disposed. (#1599)
+- `AllocationRegressionTests.ExtractAsync_does_not_allocate_per_item` allocates its source arrays before the measured window. Building them inside it charged a fixed 4 B/item to the extractor and made the test flaky on CI runners. (#1585)
+- `RetryingExtractor` states its attempt limit in the retry loop condition instead of looping without one, so the loop is visibly bounded. (#1581)
+- Build-file and test comments no longer quote a removal date or a package version that has gone stale. (#1501)
+- The mutation-test exclusions for `ConfigureAwait` in the stage run loops and the middleware iterators now cover only the `ConfigureAwait` literal instead of the whole loop. (#1498)
+- The TestKit doubles no longer put a redundant null-forgiving operator on the progress sink in their tick handler; the sink is always set before the handler is created. (#1598)
+
 ## [0.29.0] - 2026-12-07
 
 ### Internal
@@ -746,7 +795,8 @@ History before 0.13.1 is not recorded in this file. The earlier versions (v0.4.0
 tags in the repository; all but v0.5.0, v0.5.1 and v0.5.2 also have notes on the
 [GitHub releases page](https://github.com/Chris-Wolfgang/ETL-Abstractions/releases).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/Chris-Wolfgang/ETL-Abstractions/compare/v0.26.1...v0.27.0
