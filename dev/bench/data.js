@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797824678036,
+  "lastUpdate": 1797873101663,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Abstractions",
   "entries": {
     "BenchmarkDotNet": [
@@ -9468,6 +9468,114 @@ window.BENCHMARK_DATA = {
             "value": 5764301.15625,
             "unit": "ns",
             "range": "± 8563.407075346713"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "781addf328f525a77377b9aa5bb6c143f9af51aa",
+          "message": "chore(pack): advance PackageValidation baseline to 0.30.0 (#1606)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T12:09:06-05:00",
+          "tree_id": "4d0eacb85d1c5199ce01bd331f01c31492a70465",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Abstractions/commit/781addf328f525a77377b9aa5bb6c143f9af51aa"
+        },
+        "date": 1797873097438,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 1000)",
+            "value": 90714.83221435547,
+            "unit": "ns",
+            "range": "± 712.6599775441831"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 1000)",
+            "value": 114242.16564941406,
+            "unit": "ns",
+            "range": "± 697.2484263960653"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_without_progress(RecordCount: 100000)",
+            "value": 8860574.713541666,
+            "unit": "ns",
+            "range": "± 73707.02044538305"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.EtlPipelineBenchmarks.EtlPipeline_with_progress(RecordCount: 100000)",
+            "value": 11501285.828125,
+            "unit": "ns",
+            "range": "± 218303.17364130323"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 1000)",
+            "value": 28588.09395345052,
+            "unit": "ns",
+            "range": "± 147.06060787532627"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 1000)",
+            "value": 29648.02837117513,
+            "unit": "ns",
+            "range": "± 246.78281332349613"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_NoProgress(RecordCount: 100000)",
+            "value": 2709841.8580729165,
+            "unit": "ns",
+            "range": "± 5001.353898529272"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.ExtractorBenchmarks.Extract_WithProgress(RecordCount: 100000)",
+            "value": 2759704.3841145835,
+            "unit": "ns",
+            "range": "± 45289.41916641428"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 1000)",
+            "value": 27438.68814086914,
+            "unit": "ns",
+            "range": "± 220.84746125204023"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 1000)",
+            "value": 21589.29315185547,
+            "unit": "ns",
+            "range": "± 218.7870460746825"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 1000)",
+            "value": 62289.85030110677,
+            "unit": "ns",
+            "range": "± 600.3026031898897"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.FluentPipeline(RecordCount: 100000)",
+            "value": 2107628.1028645835,
+            "unit": "ns",
+            "range": "± 17233.792256511875"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.ManualComposition(RecordCount: 100000)",
+            "value": 2103559.9375,
+            "unit": "ns",
+            "range": "± 3918.329086143261"
+          },
+          {
+            "name": "Wolfgang.Etl.Abstractions.Benchmarks.PipelineBenchmarks.BaseClassComposition(RecordCount: 100000)",
+            "value": 6063087.828125,
+            "unit": "ns",
+            "range": "± 40931.535230089445"
           }
         ]
       }
